@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#030412">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nocturne">
+<link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Nocturne%22%2C%22short_name%22%3A%22Nocturne%22%2C%22description%22%3A%22Daily%20Sleep%20Planner%20%26%20Body%20Clock%20Reset%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23030412%22%2C%22theme_color%22%3A%22%23030412%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage/svg%2Bxml%3Butf8%2C%253Csvg%2520xmlns%253D%2527http%253A//www.w3.org/2000/svg%2527%2520viewBox%253D%25270%25200%2520512%2520512%2527%253E%253Crect%2520width%253D%2527512%2527%2520height%253D%2527512%2527%2520rx%253D%2527112%2527%2520fill%253D%2527%25230A1116%2527/%253E%253Cpath%2520d%253D%2527M360%2520300a120%2520120%25200%25200%25201-148-148%2520120%2520120%25200%25201%25200%2520148%2520148z%2527%2520fill%253D%2527%252329FDBA%2527/%253E%253C/svg%253E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image/svg%2Bxml%22%7D%5D%7D">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23080C18'/%3E%3Cpath d='M22 18.5A8 8 0 0 1 12.5 9a8 8 0 1 0 9.5 9.500Z' fill='%2329FDBA'/%3E%3C/svg%3E">
+<title>Nocturne — Daily Sleep Planner &amp; Body Clock Reset</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/profile.css">
+<link rel="stylesheet" href="css/rewards.css">
+<link rel="stylesheet" href="css/community.css">
+</head>
+<body class="intro-lock"><script>if(!(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)){document.body.classList.remove("intro-lock");document.documentElement.classList.add("ns")}</script>
+<div id="splash-screen" aria-hidden="true">
+  <div class="splash-ring" id="splashRing">
+    <svg class="splash-inner-crescent" viewBox="0 0 24 24" fill="none">
+      <path d="M20.2 14.8A8.5 8.5 0 0 1 9.2 3.8a8.5 8.5 0 1 0 11 11Z" fill="currentColor"/>
+    </svg>
+  </div>
+  <div class="splash-title">NOCTURNE</div>
+  <div class="splash-subtitle">Wind-Down Blueprint</div>
+</div>
+<script>(function(){var s=document.getElementById('splash-screen');if(s)s.addEventListener('pointerdown',function(){s.style.display='none';document.body.classList.remove('intro-lock')})})();</script>
+<div class="ambient-bg" id="ambientBg" aria-hidden="true"><div class="audio-aura-ring"></div><canvas id="atmoCanvas"></canvas></div>
+<div class="shell">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <defs>
+            <linearGradient id="logoGrad" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#E8EEF2"/>
+              <stop offset="100%" stop-color="#29FDBA"/>
+            </linearGradient>
+          </defs>
+          <path class="logo-moon" d="M20.2 14.8A8.5 8.5 0 0 1 9.2 3.8a8.5 8.5 0 1 0 11 11Z" fill="url(#logoGrad)"/>
+          <path class="logo-star" d="M17.5 3.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z" fill="#E8EEF2"/>
+        </svg>
+      </div>
+      <div class="brand-txt">
+        <h1>Nocturne</h1>
+        <span class="brand-sub">Sleep &amp; Body Clock Planner</span>
+      </div>
+    </div>
+    <div class="h-actions">
+      <button class="rank-pill" id="rankPill" type="button"></button>
+      <button class="icon-btn" id="snd" aria-pressed="false" aria-label="Toggle dial tick sound" title="Toggle dial sound">
+        <span class="ic" id="sndIc"></span>
+      </button>
+      <button class="icon-btn" id="restartBtn" aria-label="Start over" title="Start over">
+        <span class="ic" data-icon="rotate"></span>
+      </button>
+      <button class="me-btn" id="meBtn" type="button" aria-label="Open profile"></button>
+    </div>
+  </header>
+
+  <nav id="nav" aria-label="Views">
+    <button type="button" data-v="home" aria-current="false"><span class="ic" data-icon="sparkles"></span>Overview</button>
+    <button type="button" data-v="today" aria-current="false"><span class="ic" data-icon="clock"></span>Planner</button>
+    <button type="button" data-v="log" aria-current="false"><span class="ic" id="nI1"></span>Log</button>
+    <button type="button" data-v="learn" aria-current="false"><span class="ic" id="nI2"></span>Academy</button>
+    <button type="button" data-v="comm" aria-current="false"><span class="ic" id="nI3"></span>Community</button>
+  </nav>
+<section class="view" id="v-home" aria-label="Overview">
+  <div class="ov">
+    <div class="ov-hero">
+      <div class="ov-copy">
+        <span class="ov-kicker"><span class="ov-live" aria-hidden="true"></span>Synced to local sunrise &amp; sunset</span>
+        <h2 class="ov-title">Wake up <em>in step</em> with your body clock.</h2>
+        <p class="ov-sub">Plan lights-out around 90-minute sleep cycles, the morning light your clock needs, and the caffeine cutoff that keeps it honest.</p>
+        <div class="ov-cta">
+          <button type="button" class="btn-pri" data-ov="plan"><span class="ic" data-icon="clock"></span>Plan tonight</button>
+          <button type="button" class="btn-sec" data-ov="learn">Sleep Academy</button>
+        </div>
+      </div>
+      <div class="ov-orb">
+        <svg id="ovOrb" viewBox="0 0 380 380" aria-hidden="true">
+          <defs>
+            <linearGradient id="ovG" gradientUnits="userSpaceOnUse" x1="40" y1="40" x2="340" y2="340"><stop offset="0" stop-color="#29FDBA"/><stop offset="1" stop-color="#E8EEF2"/></linearGradient>
+            <radialGradient id="ovGlow"><stop offset="0" stop-color="#29FDBA" stop-opacity=".22"/><stop offset="1" stop-color="#29FDBA" stop-opacity="0"/></radialGradient>
+          </defs>
+          <circle class="ov-glow" cx="190" cy="190" r="186" fill="url(#ovGlow)"/>
+          <g class="ov-spin"><g id="ovTicks"></g></g>
+          <circle cx="190" cy="190" r="150" fill="none" stroke="rgba(232,238,242,.08)"/>
+          <circle cx="190" cy="190" r="118" fill="none" stroke="rgba(232,238,242,.07)" stroke-dasharray="2 5"/>
+          <path id="ovArc" class="ov-draw" pathLength="100" fill="none" stroke="url(#ovG)" stroke-width="14" stroke-linecap="round"/>
+          <circle id="ovBedDot" r="7" fill="#030412" stroke="#E8EEF2" stroke-width="2.5"/>
+          <circle id="ovWakeDot" r="7" fill="#29FDBA" stroke="#030412" stroke-width="2.5"/>
+          <g fill="#E8EEF2"><circle class="ov-star" cx="40" cy="60" r="1.2" style="animation-delay:0.00s"/><circle class="ov-star" cx="330" cy="46" r="1.7" style="animation-delay:0.37s"/><circle class="ov-star" cx="352" cy="210" r="2.2" style="animation-delay:0.74s"/><circle class="ov-star" cx="28" cy="240" r="1.2" style="animation-delay:1.11s"/><circle class="ov-star" cx="96" cy="344" r="1.7" style="animation-delay:1.48s"/><circle class="ov-star" cx="300" cy="340" r="2.2" style="animation-delay:1.85s"/><circle class="ov-star" cx="190" cy="18" r="1.2" style="animation-delay:2.22s"/><circle class="ov-star" cx="12" cy="150" r="1.7" style="animation-delay:2.59s"/><circle class="ov-star" cx="372" cy="120" r="2.2" style="animation-delay:2.96s"/><circle class="ov-star" cx="150" cy="372" r="1.2" style="animation-delay:0.33s"/><circle class="ov-star" cx="260" cy="362" r="1.7" style="animation-delay:0.70s"/><circle class="ov-star" cx="348" cy="300" r="2.2" style="animation-delay:1.07s"/></g>
+        </svg>
+        <div class="ov-core"><div><small>Sleep tonight</small><b id="ovSleepBig">--</b><span id="ovCycles"></span></div></div>
+      </div>
+    </div>
+
+    <div class="ov-tonight">
+      <div class="ov-card"><small>Lights out</small><b class="num" id="ovBed">--</b></div>
+      <div class="ov-card"><small>Wake up</small><b class="num" id="ovWake">--</b></div>
+      <div class="ov-card"><small>Your rank</small><b id="ovLevel" class="ov-rank">--</b></div>
+    </div>
+
+    <div class="ov-card ov-skycard">
+      <div class="ov-sec-h"><b>Today&rsquo;s sky</b><span id="ovSunTxt"></span></div>
+      <div class="ov-sky" id="ovSky"><span class="ov-win" id="ovWin1"></span><span class="ov-win" id="ovWin2"></span><span class="ov-now" id="ovNow"></span></div>
+      <div class="ov-sky-lbl"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span><span>12 AM</span></div>
+    </div>
+
+    <div class="ov-steps">
+      <div class="ov-card ov-step"><b>01</b><h3>Pick your window</h3><p>Wake time, bedtime, a nap, or a multi-night reset on a 24-hour dial.</p></div>
+      <div class="ov-card ov-step"><b>02</b><h3>Time your cutoffs</h3><p>Know when to stop caffeine, dim bright screens, and eat your last meal.</p></div>
+      <div class="ov-card ov-step"><b>03</b><h3>Check in each morning</h3><p>Rate your grogginess in five seconds so the plan learns your cycle.</p></div>
+    </div>
+
+    <figure class="nx-scene" style="margin:0"><span class="nx-art nx-sleep" role="img" aria-label="Illustration of a woman sleeping under a night sky"></span><figcaption><h3>Same time, every night</h3><p>A steady bedtime does more for your sleep than one early night. Plan around full cycles and let your body clock do the rest.</p></figcaption></figure>
+    <div class="ov-tiles">
+      <button type="button" class="ov-tile" data-ov="log"><span class="ov-ti"><span class="ic" data-icon="calendar"></span></span><b>Morning log</b><span id="ovTileLog"></span></button>
+      <button type="button" class="ov-tile" data-ov="learn"><span class="ov-ti"><span class="ic" data-icon="sparkles"></span></span><b>Sleep Academy</b><span id="ovTileLearn"></span></button>
+      <button type="button" class="ov-tile" data-ov="comm"><span class="ov-ti"><span class="ic" data-icon="moon"></span></span><b>Community</b><span id="ovTileComm"></span></button>
+    </div>
+
+    <div class="ov-pro">
+      <div>
+        <span class="ov-badge">Nocturne Pro</span>
+        <h3>Go further with Pro</h3>
+        <p class="ov-pro-state" id="ovProState"></p>
+        <ul>
+          <li><span class="ic" data-icon="sparkles"></span>7-night gentle reset for jet lag or all-nighters</li>
+          <li><span class="ic" data-icon="moon"></span>Nightstand mode: an ultra-dim red bedside clock</li>
+          <li><span class="ic" data-icon="sun"></span>Brown noise and warm rain soundscapes</li>
+          <li><span class="ic" data-icon="zap"></span>Habit insights and 30-night trends from your check-ins</li>
+        </ul>
+      </div>
+      <div class="ov-pro-buy">
+        <div class="ov-price" id="ovPrice"><span class="amt">₱348.00</span> <small>/ month</small></div>
+        <small class="ov-pro-note" id="ovPriceNote">or ₱2,262.00 a year, save 46%</small>
+        <button type="button" class="btn-pri" id="ovProBtn" data-ov="pro">Start free trial</button>
+        <small class="ov-pro-note">No card needed. Your logs sync to your account.</small>
+      </div>
+    </div>
+
+    <p class="kb-hint" style="text-align:left;margin:4px 2px 0">Educational planner, not medical advice.</p>
+  </div>
+</section>
+  <div class="view" id="v-today"><div class="planner-wrap">
+  <div class="pro-row"><button type="button" class="pro-pill" id="proPill" aria-label="Nocturne Pro status"></button></div>
+  <!-- Animated Progress Stepper -->
+  <div class="prog-wrap" aria-label="Progress">
+    <div class="prog-meta">
+      <span id="progLabel">Step 1 of 4</span>
+      <span id="progTopic">Choose your goal</span>
+    </div>
+    <div class="prog-dots">
+      <button type="button" class="prog-btn now" id="ps1" data-step="1"><span class="bar"><span class="prog-fill"></span></span></button>
+      <button type="button" class="prog-btn" id="ps2" data-step="2"><span class="bar"><span class="prog-fill"></span></span></button>
+      <button type="button" class="prog-btn" id="ps3" data-step="3"><span class="bar"><span class="prog-fill"></span></span></button>
+      <button type="button" class="prog-btn" id="ps4" data-step="4"><span class="bar"><span class="prog-fill"></span></span></button>
+    </div>
+  </div>
+
+  <!-- Single Focused Stage -->
+  <main class="stage" id="stage">
+
+    <!-- SCREEN 1: GOAL SELECTION -->
+    <section id="scr1">
+      <h2>What’s your goal right now?</h2>
+      <p class="lead">Pick one option below and we’ll walk you through your schedule step by step.</p>
+      <p class="first-run hidden" id="firstRun">First time here? Tap the option that sounds most like you. It takes about a minute, and you can go back and change any answer.</p>
+      <button type="button" class="resume-card hidden" id="resumeCard"><span class="ic" data-icon="moon" style="width:24px;height:24px;color:var(--amb)"></span><span style="flex:1"><small>Resume Tonight’s Blueprint</small><b class="num" id="resumeTxt"></b></span><span class="ic" data-icon="chevRight"></span></button>
+
+      <div class="goal-list">
+        <button class="goal-card" data-goal="wake">
+          <div class="g-ic"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 14l7-6M56 14l-7-6" stroke="#FFC727" stroke-width="4" stroke-linecap="round"/><circle cx="32" cy="36" r="20" fill="#F2A65A"/><circle cx="32" cy="36" r="15" fill="#FFF4DC"/><path d="M32 26v10l7 4" stroke="#2B3A67" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M20 55l-3 5M44 55l3 5" stroke="#2B3A67" stroke-width="3" stroke-linecap="round"/><path d="M4 30q-2 6 0 12M60 30q2 6 0 12" stroke="#29FDBA" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg></div>
+          <div class="g-body">
+            <b>I have a wake-up alarm</b>
+            <span>Tell me the best time to go to sleep</span>
+          </div>
+          <span class="g-arr"><span class="ic" data-icon="chevRight"></span></span>
+        </button>
+
+        <button class="goal-card" data-goal="bed">
+          <div class="g-ic amb"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 6a10 10 0 1 0 12 13A8 8 0 0 1 24 6Z" fill="#FFC727"/><circle cx="50" cy="12" r="2" fill="#FFF4DC"/><circle cx="44" cy="24" r="1.5" fill="#29FDBA"/><rect x="4" y="22" width="6" height="36" rx="3" fill="#8B7CFF"/><rect x="4" y="44" width="56" height="14" rx="4" fill="#7FB8CC"/><rect x="12" y="32" width="18" height="12" rx="6" fill="#FFF4DC"/><path d="M26 44v-6a5 5 0 0 1 5-5h22a7 7 0 0 1 7 7v4Z" fill="#F2A65A"/></svg></div>
+          <div class="g-body">
+            <b>I’m going to sleep now</b>
+            <span>Tell me when to set my alarm so I wake up fresh</span>
+          </div>
+          <span class="g-arr"><span class="ic" data-icon="chevRight"></span></span>
+        </button>
+
+        <button class="goal-card" data-goal="nap">
+          <div class="g-ic pur"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="28" width="46" height="28" rx="12" fill="#FFF4DC"/><path d="M10 50q20 8 40 0" stroke="#E7D2AE" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M20 40q3 3 6 0M34 40q3 3 6 0" stroke="#2B3A67" stroke-width="2.4" stroke-linecap="round" fill="none"/><path d="M42 6h9l-9 10h9M52 18h6l-6 7h6" stroke="#29FDBA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+          <div class="g-body">
+            <b>I need a quick power nap</b>
+            <span>Recharge without waking up groggy</span>
+          </div>
+          <span class="g-arr"><span class="ic" data-icon="chevRight"></span></span>
+        </button>
+
+        <button class="goal-card" data-goal="reset">
+          <div class="g-ic ok"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="22" fill="#2B3A67"/><path d="M32 10a22 22 0 0 1 0 44Z" fill="#FFC727"/><path d="M22 20a4 4 0 1 0 5 5A6 6 0 0 1 22 20Z" fill="#FFF4DC"/><path d="M10 22A26 26 0 0 1 52 14M54 42A26 26 0 0 1 12 50" stroke="#29FDBA" stroke-width="3.5" stroke-linecap="round" fill="none"/><path d="M52 6v10H42M12 58V48h10" stroke="#29FDBA" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg></div>
+          <div class="g-body">
+            <b>My sleep schedule is wrecked</b>
+            <span>Build a gentle multi-night plan to fix my body clock</span>
+          </div>
+          <span class="g-arr"><span class="ic" data-icon="chevRight"></span></span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: SET ANCHOR TIME -->
+    <section id="scr2" class="hidden">
+      <h2 id="s2Title">When do you need to wake up?</h2>
+      <p class="lead" id="s2Lead">Slide your finger anywhere around the ring to set your time.</p>
+
+      <!-- Dial Anchor View (Goals: wake, bed, nap) -->
+      <div id="s2DialView">
+        <div class="s2-tools">
+          <div class="quick-bar" id="s2Chips"></div>
+          <div class="quick-bar nudge-bar" id="s2Nudge" role="group" aria-label="Fine-tune time"><button type="button" class="chip" data-nudge="-1">−15m</button><button type="button" class="chip" data-nudge="1">+15m</button></div>
+        </div>
+        <div class="dial-box" id="dialBox">
+          <div class="polar" aria-hidden="true"></div>
+          <svg id="svg" viewBox="0 0 380 380" role="group" aria-label="24-hour sleep dial">
+            <defs>
+              <linearGradient id="sleepGrad" gradientUnits="userSpaceOnUse" x1="190" y1="58" x2="190" y2="322">
+                <stop offset="0%" stop-color="#E8EEF2" stop-opacity="0.92"/>
+                <stop offset="55%" stop-color="#7C8B9E" stop-opacity="0.82"/>
+                <stop offset="100%" stop-color="#29FDBA" stop-opacity="0.94"/>
+              </linearGradient>
+            </defs>
+            <linearGradient id="bzG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1526"/><stop offset=".5" stop-color="#080C18"/><stop offset="1" stop-color="#030412"/></linearGradient>
+            <filter id="bzSh" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2.5"/></filter>
+            <circle cx="190" cy="190" r="178" fill="none" stroke="url(#bzG)" stroke-width="22"/>
+            <circle cx="190" cy="190" r="166" fill="none" stroke="#000" stroke-opacity=".7" stroke-width="5" filter="url(#bzSh)"/>
+            <circle cx="190" cy="190" r="167.5" fill="none" stroke="rgba(232,238,242,.15)" stroke-width="1"/>
+            <circle cx="190" cy="190" r="189.5" fill="none" stroke="rgba(232,238,242,.08)" stroke-width="1"/>
+            <g id="sky"></g>
+            <path id="circWave" fill="none" stroke="#29FDBA" stroke-opacity=".6" stroke-width="1.2" stroke-linejoin="round" pointer-events="none" aria-hidden="true"/>
+            <g id="ticks"></g>
+            <g id="lbl" fill="#7C8B9E" font-size="11" font-weight="600" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif"></g>
+            <!-- Wide invisible touch ring so mobile thumbs never miss -->
+            <circle cx="190" cy="190" r="132" fill="none" stroke="transparent" stroke-width="68" id="touchTrack"/>
+            <path id="arc" fill="none" stroke="transparent" stroke-width="26" stroke-linecap="round"/>
+            <path id="arcFlow" class="arc-flow" pathLength="100" fill="none" pointer-events="none"/>
+            <g id="nowG" pointer-events="none">
+              <line id="nowLine" stroke="#E8EEF2" stroke-width="1.75" stroke-dasharray="3 3" opacity="0.85"/>
+              <circle id="nowDot" r="3.5" fill="#E8EEF2"/>
+              <circle id="nowPing" class="now-ping" r="4" fill="none" stroke="#E8EEF2" stroke-width="1.5"/>
+              <g id="nowBadge">
+                <rect x="-19" y="-9" width="38" height="18" rx="9" fill="#0E1526" stroke="#E8EEF2" stroke-width="1.2"/>
+                <text y="3.5" fill="#E8EEF2" font-size="9" font-weight="700" text-anchor="middle" font-family="JetBrains Mono, monospace">NOW</text>
+              </g>
+            </g>
+            <g id="bedH" class="hd" tabindex="0" role="slider" aria-label="Bedtime" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="1380" aria-valuetext="Bedtime 11:00 PM" aria-describedby="dialKbHint">
+              <circle r="30" fill="transparent"/>
+              <circle class="halo" r="25" fill="#E8EEF2"/>
+              <g class="knob">
+                <circle r="17.5" fill="#080C18" stroke="#E8EEF2" stroke-width="2.5"/>
+                <path class="moon-glyph" d="M-3.5-6.5a7 7 0 1 0 9.5 9.5 5.5 5.5 0 0 1-9.5-9.5z" fill="#E8EEF2"/>
+              </g>
+            </g>
+            <g id="wakeH" class="hd" tabindex="0" role="slider" aria-label="Wake time" aria-valuemin="0" aria-valuemax="1439" aria-valuenow="405" aria-valuetext="Wake time 6:45 AM" aria-describedby="dialKbHint">
+              <circle r="30" fill="transparent"/>
+              <circle class="halo" r="25" fill="#29FDBA"/>
+              <g class="knob">
+                <circle r="17.5" fill="#0E1526" stroke="#29FDBA" stroke-width="2.5"/>
+                <circle r="4.5" fill="#29FDBA"/>
+                <g class="sun-rays" stroke="#29FDBA" stroke-width="1.7" stroke-linecap="round">
+                  <path d="M0-7.5v-2M0 7.5v2M-7.5 0h-2M7.5 0h2M-5.3-5.3l-1.4-1.4M5.3 5.3l1.4 1.4M-5.3 5.3l-1.4 1.4M5.3-5.3l1.4-1.4"/>
+                </g>
+              </g>
+            </g>
+          </svg>
+          <div class="dial-ctr">
+            <div>
+              <small id="s2CtrLabel">Wake-up alarm</small>
+              <div class="big num" id="s2CtrVal">6:45 AM</div>
+              <div class="subt" id="s2CtrSub">Slide around the ring</div>
+              <div class="live-pair num" id="s2PairVal">Sleep at 11:00 PM</div>
+            </div>
+          </div>
+          <div class="coach hidden" id="dialCoach" role="status"><span>Drag the moon or sun handles to sculpt your sleep arc</span><button type="button" id="coachOk">Got it</button></div>
+        </div>
+        <div class="s2-more">
+        <div class="ewbar"><button type="button" class="ewt" id="shiftT" aria-pressed="false">Night Shift / Daytime Sleep</button><div class="shift-presets hidden" id="shiftPresets"><button type="button" class="chip" data-sp="nurse">Nurse Night (7A–3P)</button><button type="button" class="chip" data-sp="swing">Swing Shift (3A–11A)</button><button type="button" class="chip" data-sp="early">Early Flight (8P–4A)</button></div></div>
+        <div class="ewbar"><button type="button" class="ewt" data-ew="1" aria-pressed="true">Daily Energy Wave</button><span class="ewl">High energy · Afternoon slump · Winding down</span></div>
+        <p class="kb-hint" id="dialKbHint">Keyboard: <kbd>Tab</kbd> to a handle, then <kbd>←</kbd> <kbd>→</kbd> or <kbd>↑</kbd> <kbd>↓</kbd> to move it in 15-minute steps.</p>
+        </div>
+      </div>
+
+      <!-- Broken Schedule Inputs View (Goal: reset) -->
+      <div id="s2ResetView" class="hidden">
+        <div class="stack-fields">
+          <div class="field">
+            <label for="inCur">When do you usually fall asleep right now?</label>
+            <div class="stepper">
+              <button type="button" class="step-b" data-st="cur" data-d="-15" aria-label="Subtract 15 minutes">-15m</button>
+              <input type="time" id="inCur" step="900">
+              <button type="button" class="step-b" data-st="cur" data-d="15" aria-label="Add 15 minutes">+15m</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="inWake">When do you need to wake up?</label>
+            <div class="stepper">
+              <button type="button" class="step-b" data-st="wake" data-d="-15" aria-label="Subtract 15 minutes">-15m</button>
+              <input type="time" id="inWake" step="900">
+              <button type="button" class="step-b" data-st="wake" data-d="15" aria-label="Add 15 minutes">+15m</button>
+            </div>
+          </div>
+        </div>
+        <div class="cmp hidden" id="rstCmp"></div>
+      </div>
+
+      <div class="wiz-nav">
+        <button class="btn-sec" data-go="1"><span class="ic" data-icon="arrowLeft"></span>Back</button>
+        <button class="btn-pri ind" data-go="3">Continue<span class="ic" data-icon="arrowRight"></span></button>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: PICK DURATION / NAP TYPE / RESET PACING -->
+    <section id="scr3" class="hidden">
+      <h2 id="s3Title">How rested do you want to feel?</h2>
+      <p class="lead" id="s3Lead">Waking up at the end of a full sleep cycle—instead of deep sleep—keeps you from feeling groggy.</p>
+
+      <!-- Cycles Picker (Goals: wake, bed, nap) -->
+      <div id="s3CyclesView">
+        <div class="cys" id="cys"></div>
+      </div>
+
+      <!-- Multi-Night Reset Preview (Goal: reset) -->
+      <div id="s3ResetView" class="hidden">
+        <div class="on-track hidden" id="onTrack"></div>
+        <div class="ctrl-strip" id="paceStrip">
+          <span>Reset speed:</span>
+          <div class="seg-pill" id="paceBtns" role="group" aria-label="Reset pace">
+            <button data-pace="4" class="on">4 Nights (Standard)</button>
+            <button data-pace="7">7 Nights (Gentle) <span class="tagb">PRO</span></button>
+          </div>
+        </div>
+        <div class="dial-box mini arc-prev" id="prevBox">
+          <svg id="prevSvg" viewBox="0 0 380 380" role="img" aria-label="Sleep arc preview">
+            <defs>
+              <linearGradient id="prevGrad" gradientUnits="userSpaceOnUse" x1="190" y1="58" x2="190" y2="322">
+                <stop offset="0%" stop-color="#E8EEF2" stop-opacity="0.95"/>
+                <stop offset="55%" stop-color="#7C8B9E" stop-opacity="0.85"/>
+                <stop offset="100%" stop-color="#29FDBA" stop-opacity="0.95"/>
+              </linearGradient>
+            </defs>
+            <g id="pSky"></g>
+            <g id="pTicks"></g>
+            <g id="pLbl" fill="#7C8B9E" font-size="11" font-weight="600" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif"></g>
+            <path id="pBase" fill="rgba(232,238,242,.04)" stroke="#7C8B9E" stroke-width="1.6" stroke-dasharray="5 4" stroke-linejoin="round" opacity=".85"/>
+            <path id="pArc" class="p-arc" fill="none" stroke="transparent" stroke-width="26" stroke-linecap="round"/>
+            <g id="pBed" pointer-events="none">
+              <circle r="10" fill="#080C18" stroke="#E8EEF2" stroke-width="2"/>
+              <path transform="scale(.62)" d="M-3.5-6.5a7 7 0 1 0 9.5 9.5 5.5 5.5 0 0 1-9.5-9.5z" fill="#E8EEF2"/>
+            </g>
+          </svg>
+          <div class="dial-ctr">
+            <div>
+              <small id="pLbl2">Tonight</small>
+              <div class="big num" id="pBedT">—</div>
+              <div class="subt num" id="pDur"></div>
+            </div>
+          </div>
+        </div>
+        <div class="prev-leg"><span><i class="d"></i>Tonight (baseline)</span><span><i class="s"></i>Selected night</span></div>
+        <div id="debtBox"></div>
+        <div class="day-list" id="plan"></div>
+      </div>
+
+      <span class="sec-lbl">Fine-tune (optional)</span>
+      <div class="ctrl-strip" id="clStrip">
+        <span>Cycle length:</span>
+        <div class="seg-pill" id="clBtns" role="group" aria-label="Sleep cycle length">
+          <button type="button" data-cl="90" class="on" aria-pressed="true">Standard 90m</button>
+          <button type="button" data-cl="80" aria-pressed="false">Short 80m</button>
+          <button type="button" data-cl="100" aria-pressed="false">Long / Teen 100m</button>
+        </div>
+        <small id="clHint" style="flex-basis:100%;font-size:11.5px"></small>
+      </div>
+
+      <!-- Custom Fall-Asleep Latency Control -->
+      <div class="ctrl-strip" id="latStrip">
+        <span>Time to fall asleep:</span>
+        <div class="seg-pill" id="latBtns" role="group" aria-label="Time to fall asleep">
+          <button data-lat="10">10m</button>
+          <button data-lat="15" class="on">15m</button>
+          <button data-lat="25">25m</button>
+          <button data-lat="35">35m</button>
+        </div>
+      </div>
+
+      <div class="wiz-nav">
+        <button class="btn-sec" data-go="2"><span class="ic" data-icon="arrowLeft"></span>Back</button>
+        <button class="btn-pri ind" data-go="4">See My Blueprint<span class="ic" data-icon="arrowRight"></span></button>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: FINAL BLUEPRINT, MINI DIAL, COUNTDOWN & EXPORT -->
+    <section id="scr4" class="hidden">
+      <h2 id="s4Title">Your personalized sleep blueprint</h2>
+      <p class="lead" id="s4Lead">Tap the colored dots on the dial to see your evening cutoffs and deep sleep window.</p>
+      <p class="kb-hint" style="text-align:left;margin:-6px 0 14px">Educational estimate based on typical sleep cycles. Not medical advice.</p>
+      <section class="blk" aria-label="Sleep window summary">
+      <div class="s4-hero">
+        <h3 class="blk-h">Sleep window summary</h3>
+      <div class="pin-legend" id="pinLegend">
+        <span><i style="background:#29FDBA"></i>Last caffeine</span>
+        <span><i style="background:#7C8B9E"></i>Dim lights</span>
+        <span><i style="background:#E8EEF2"></i>Deep sleep</span>
+      </div>
+      <div class="hero-pair">
+        <div class="hero-box">
+          <small><span class="dot-b"></span><span id="s4BedLbl">Lights out</span></small>
+          <b class="num" id="s4Bed"></b>
+        </div>
+        <div class="hero-box">
+          <small><span class="dot-w"></span>Wake up</small>
+          <b class="num" id="s4Wake"></b>
+        </div>
+      </div>
+
+      <div style="margin-bottom:12px">
+        <span class="badge" id="s4Badge"></span>
+      </div>
+      <div class="hol-pill hidden" id="holNote" role="note"><span id="holTxt"></span><button type="button" id="holX" aria-label="Dismiss holiday note">✕</button></div>
+
+      <button type="button" class="btn-pri ind" id="commit" style="width:100%;margin-bottom:10px"></button>
+      <div class="night-pills hidden" id="nightPills" role="group" aria-label="Choose reset night">
+        <button type="button" class="np-arr" data-nd="-1" aria-label="Previous night"><span class="ic" data-icon="arrowLeft"></span></button>
+        <div class="np-row"></div>
+        <button type="button" class="np-arr" data-nd="1" aria-label="Next night"><span class="ic" data-icon="arrowRight"></span></button>
+      </div>
+
+      <!-- Live Countdown Banner with Animated SVG Progress Ring -->
+      <div class="countdown-bar" id="countdownBar">
+        <svg class="cd-ring" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9.5" fill="none" stroke="rgba(232,238,242,0.16)" stroke-width="2.5"/>
+          <circle id="cdRingProg" cx="12" cy="12" r="9.5" fill="none" stroke="#E8EEF2" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="59.7" stroke-dashoffset="15"/>
+        </svg>
+        <span id="countdownTxt">Calculating countdown...</span>
+      </div>
+
+      <!-- Interactive Mini 24-Hour Summary Dial with Biological Pins -->
+      <div class="ewbar"><button type="button" class="ewt" data-ew="1" aria-pressed="true">Daily Energy Wave</button><span class="ewl">High energy · Afternoon slump · Winding down</span></div>
+        <div class="dial-box mini">
+        <div class="pin-tip" id="pinTip" role="status" aria-live="polite"></div>
+        <svg id="miniSvg" viewBox="0 0 380 380" role="group" aria-label="Sleep summary dial">
+          <defs>
+            <linearGradient id="miniGrad" gradientUnits="userSpaceOnUse" x1="190" y1="58" x2="190" y2="322">
+              <stop offset="0%" stop-color="#E8EEF2" stop-opacity="0.9"/>
+              <stop offset="55%" stop-color="#7C8B9E" stop-opacity="0.8"/>
+              <stop offset="100%" stop-color="#29FDBA" stop-opacity="0.92"/>
+            </linearGradient>
+          </defs>
+            <linearGradient id="bzG2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E1526"/><stop offset=".5" stop-color="#080C18"/><stop offset="1" stop-color="#030412"/></linearGradient>
+            <filter id="bzSh2" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2.5"/></filter>
+            <circle cx="190" cy="190" r="178" fill="none" stroke="url(#bzG2)" stroke-width="22"/>
+            <circle cx="190" cy="190" r="166" fill="none" stroke="#000" stroke-opacity=".7" stroke-width="5" filter="url(#bzSh2)"/>
+            <circle cx="190" cy="190" r="167.5" fill="none" stroke="rgba(232,238,242,.15)" stroke-width="1"/>
+            <circle cx="190" cy="190" r="189.5" fill="none" stroke="rgba(232,238,242,.08)" stroke-width="1"/>
+          <g id="mSky"></g>
+          <g id="mTicks"></g>
+          <g id="mLbl" fill="#7C8B9E" font-size="11" font-weight="600" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif"></g>
+          <path id="mArc" fill="none" stroke="transparent" stroke-width="26" stroke-linecap="round"/>
+          <path id="mArcFlow" class="arc-flow" pathLength="100" fill="none" pointer-events="none"/>
+          <g id="mNowG" pointer-events="none">
+            <line id="mNowLine" stroke="#E8EEF2" stroke-width="1.75" stroke-dasharray="3 3" opacity="0.9"/>
+            <circle id="mNowDot" r="3.5" fill="#E8EEF2"/>
+            <circle id="mNowPing" class="now-ping" r="4" fill="none" stroke="#E8EEF2" stroke-width="1.5"/>
+            <g id="mNowBadge">
+              <rect x="-19" y="-9" width="38" height="18" rx="9" fill="#0E1526" stroke="#E8EEF2" stroke-width="1.2"/>
+              <text y="3.5" fill="#E8EEF2" font-size="9" font-weight="700" text-anchor="middle" font-family="JetBrains Mono, monospace">NOW</text>
+            </g>
+          </g>
+          <g id="mPins"></g>
+        </svg>
+        <div class="dial-ctr">
+          <div>
+            <small id="mCtrTop">Actual sleep</small>
+            <div class="big num" id="mCtrDur">7h 30m</div>
+            <div class="subt" id="mCtrSub">5 cycles</div>
+          </div>
+        </div>
+      </div>
+
+      </div>
+
+      <div class="al-card" id="alCard">
+        <div class="al-head">
+          <span class="al-ic"><span class="ic" data-icon="bell"></span></span>
+          <div class="al-tx"><b>Live alarm</b><span id="alSub"></span></div>
+          <button type="button" class="sw" id="alSw" role="switch" aria-checked="false" aria-label="Arm live alarm"><span class="sw-k"></span></button>
+        </div>
+        <div class="al-body hidden" id="alBody">
+          <div class="al-cd"><span class="al-dot" aria-hidden="true"></span><span class="num" id="alCd" aria-hidden="true">--:--:--</span></div>
+          <span class="al-note" id="alNote">Keep this tab open — browsers can’t ring from a closed tab.</span>
+        </div>
+        <div class="snd" id="sndA"></div>
+        <div class="al-foot"><button type="button" class="btn-sec" id="alTest"><span class="ic" data-icon="volOn"></span>Test chime</button><button type="button" class="btn-sec hidden" id="nsBtn"><span class="ic" data-icon="moon"></span>Nightstand mode <span class="tagb">PRO</span></button></div>
+      </div>
+
+      <div class="caf-box" id="cafBox">
+        <div class="caf-head"><b>Daily caffeine</b><span>cups of coffee, tea or energy drinks per day</span></div>
+        <div class="rowb" id="cafCups" role="group" aria-label="Daily caffeine intake" aria-describedby="cafNote"><button type="button" data-c="1" aria-pressed="false">1 cup</button><button type="button" data-c="2" aria-pressed="false">2 cups</button><button type="button" data-c="3" aria-pressed="false">3 cups</button><button type="button" data-c="4" aria-pressed="false">4 cups</button></div>
+        <p class="caf-note" id="cafNote" aria-live="polite"></p>
+      </div>
+
+      <span class="sec-lbl" id="eveningLbl">Evening Wind-Down Checklist</span>
+      <div class="cut-list" id="cut"></div>
+
+      </section>
+
+      <section class="blk blk-lsc">
+      <section class="lsc" id="lscCard" aria-labelledby="lscTitle">
+        <div class="lsc-head">
+          <span class="lsc-ic"><span class="ic" data-icon="sun"></span></span>
+          <b id="lscTitle">Local Light &amp; Solar Calibration</b>
+          <span class="lsc-state" id="lscState">Not set</span>
+          <button type="button" class="lsc-tog" id="lscTog" aria-expanded="false" aria-controls="lscBody" aria-label="Show or hide calibration details"><span class="ic" data-icon="chevRight"></span></button>
+        </div>
+        <div class="lsc-body" id="lscBody">
+        <p class="lsc-why" id="lscWhy">Sync your local sunrise and live cloud cover so Nocturne can calculate your exact morning sunlight exposure window (10 mins sunny vs. 25 mins overcast to hit ~10,000 lux).</p>
+        <span class="lsc-src mono" id="solarTxt"></span>
+        <div class="lsc-btns">
+          <button type="button" class="chip" id="geoBtn" aria-label="Use my location for real sunrise and sunset times. Coordinates are saved on this device and sent to Open-Meteo for weather."><span class="ic" data-icon="locate"></span><span id="geoLbl">Use my location</span></button>
+          <button type="button" class="chip" id="cityBtn" aria-expanded="false" aria-controls="citySearchBox"><span id="cityLbl">Set city</span></button>
+        </div>
+        <div class="city-box hidden" id="citySearchBox"><input type="search" id="cityIn" placeholder="Search a city" autocomplete="off" aria-label="Search for a city"><div class="city-res" id="cityRes" role="listbox" aria-live="polite"></div></div>
+        <div class="lsc-badge hidden" id="lscBadge" role="status" aria-live="polite">
+          <div class="lsc-pills" id="lscPills"></div>
+          <p class="lsc-explain" id="lscExplain"></p>
+        </div>
+        </div>
+        <span class="lsc-offline hidden" id="lscOffline" role="status">Offline — using standard solar defaults</span>
+      </section>
+      </section>
+
+      <section class="blk blk-m" aria-label="Morning execution checklist">
+        <span class="nx-art nx-sun" aria-hidden="true"></span><h3 class="blk-h">Morning execution checklist</h3>
+      <div class="cut-list" id="mornCut"></div>
+      <figure class="nx-scene nx-well" style="margin:14px 0 0"><span class="nx-wm" aria-hidden="true"><svg viewBox="0 0 120 64"><path d="M36 8a20 20 0 1 0 22 28A16 16 0 0 1 36 8Z" fill="#FFC727"/><circle cx="62" cy="14" r="2" fill="#FFF4DC"/><circle cx="20" cy="50" r="1.600" fill="#29FDBA"/><circle cx="92" cy="26" r="13" fill="#F2A65A"/><path d="M92 4v6M110 12l-4 4M114 26h-6M74 12l4 4" stroke="#FFC727" stroke-width="3" stroke-linecap="round"/><path d="M4 60q30-14 60-4t52-8v16H4Z" fill="#2B3A67"/></svg></span><figcaption><h3>Sleep well</h3><p>Your plan is set. Check in tomorrow morning so Nocturne can tune your cycle.</p></figcaption></figure>
+      </section>
+
+      <button type="button" class="btn-sec copy-bp" id="copyBp"><span class="ic" data-icon="copy"></span><span id="copyBpLbl">Copy Blueprint</span></button>
+      <div class="export-grid">
+        <button class="btn-sec" id="shareBtn"><span class="ic" data-icon="share"></span>Share</button>
+        <button class="btn-sec" id="saveImgBtn"><span class="ic" data-icon="image"></span>Save Card</button>
+        <button class="btn-pri" id="exp"><span class="ic" data-icon="calendar"></span>Calendar</button>
+      </div>
+
+      <div class="wiz-nav">
+        <button class="btn-sec" data-go="3"><span class="ic" data-icon="arrowLeft"></span>Back</button>
+        <button class="btn-sec" id="doneReset"><span class="ic" data-icon="rotate"></span>Start Over</button>
+      </div>
+    </section>
+
+  </main>
+  </div></div>
+  <div class="view" id="v-log"></div>
+  <div class="view" id="v-learn"></div>
+  <div class="view" id="v-comm"></div>
+  <section class="view" id="v-me" aria-label="Profile"></section>
+
+  <div class="foot-bot">
+    <span>© 2026 Nocturne Labs. All rights reserved.</span>
+    <span>Educational sleep tool — not a substitute for clinical medical advice. Your sleep logs sync to your account and stay on this device too.</span>
+  </div>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div id="ns" class="hidden" role="dialog" aria-modal="true" aria-label="Nightstand clock"><b class="num" id="nsT"></b><span id="nsS"></span><div class="snd" id="sndN"></div><button type="button" class="btn-sec" id="nsX">Exit nightstand</button></div>
+<div id="tipBar" class="hidden" role="status"><span id="tipTx"></span><button type="button" class="btn-sec" id="tipGo">See why</button><button type="button" class="icon-btn" id="tipX" aria-label="Dismiss tip"><span class="ic" id="tipXi"></span></button></div>
+<div id="adaptiveModal" class="hidden"><div class="mo-bg" id="moBg"></div>
+ <div class="mo" id="mo" role="dialog" aria-modal="true" aria-labelledby="moT" tabindex="-1">
+  <div class="mo-grip" id="moGrip"><i></i></div>
+  <div class="mo-l"><div id="moS"></div><div id="moSim"></div></div>
+  <div class="mo-r"><div class="mo-h"><b id="moT"></b><button type="button" class="icon-btn" id="moX" aria-label="Close"><span class="ic" id="moXi"></span></button></div>
+   <p id="moB"></p><div id="moQ"></div><p id="moFb" role="status"></p>
+   <div class="mo-f"><span class="keys">Esc close · ← → cards · 1–3 answer</span><label>Smart Contextual Tips <button type="button" class="sw" id="tipSw" role="switch" aria-checked="true"><span class="sw-k"></span></button></label></div></div></div></div>
+<div class="al-sheet hidden" id="alSheet" role="alertdialog" aria-labelledby="alShT" aria-describedby="alShS">
+  <div class="al-sh-in">
+    <span class="al-bell"><span class="ic" data-icon="bell"></span></span>
+    <div><b id="alShT">Time to wake up</b><span class="s" id="alShS"></span></div>
+  </div>
+  <div class="al-sh-btns">
+    <button type="button" class="btn-sec" id="alSnooze">Snooze 5m</button>
+    <button type="button" class="btn-pri" id="alDismiss">Dismiss</button>
+  </div>
+</div>
+
+<div id="authGate" class="ag" role="dialog" aria-modal="true" aria-labelledby="agTitle">
+  <div class="ag-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="ag-panel">
+    <div class="ag-brand">
+      <div class="logo ag-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none">
+          <defs>
+            <linearGradient id="agLogoGrad" x1="3" y1="3" x2="21" y2="21" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#E8EEF2"/>
+              <stop offset="100%" stop-color="#29FDBA"/>
+            </linearGradient>
+          </defs>
+          <path class="logo-moon" d="M20.2 14.8A8.5 8.5 0 0 1 9.2 3.8a8.5 8.5 0 1 0 11 11Z" fill="url(#agLogoGrad)"/>
+          <path class="logo-star" d="M17.5 3.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8Z" fill="#E8EEF2"/>
+        </svg></div>
+      <div class="ag-brand-txt"><b>Nocturne</b><span>Sleep &amp; Body Clock Planner</span></div>
+    </div>
+    <div class="ag-seg" role="tablist">
+      <span class="ag-thumb" id="agThumb" aria-hidden="true"></span>
+      <button id="tabIn" type="button" role="tab" aria-selected="true">Sign in</button>
+      <button id="tabUp" type="button" role="tab" aria-selected="false">Create account</button>
+    </div>
+    <div id="agBody">
+      <h2 id="agTitle">Welcome back</h2>
+      <p class="ag-sub" id="agSub">Sign in to open your planner.</p>
+      <form id="agForm" novalidate>
+        <div class="ag-field" id="fName" hidden>
+          <div class="ag-inp">
+            <input id="agName" type="text" placeholder=" " autocomplete="name">
+            <label for="agName">Name</label>
+          </div>
+          <small class="ag-hint"></small>
+        </div>
+        <div class="ag-field">
+          <div class="ag-inp">
+            <input id="agEmail" type="email" placeholder=" " autocomplete="email" required>
+            <label for="agEmail">Email</label>
+          </div>
+          <small class="ag-hint"></small>
+        </div>
+        <div class="ag-field">
+          <div class="ag-inp has-eye">
+            <input id="agPass" type="password" placeholder=" " autocomplete="current-password" minlength="6" required>
+            <label for="agPass">Password</label>
+            <button id="agEye" class="ag-eye" type="button" aria-label="Show password">Show</button>
+          </div>
+          <div class="ag-meter" id="agMeter" hidden><i></i><i></i><i></i><i></i></div>
+          <small class="ag-hint"></small>
+        </div>
+        <button id="agGo" class="ag-go" type="submit"><span class="lbl">Sign in</span><span class="spin" aria-hidden="true"></span></button>
+      </form>
+      <p class="ag-note">Your plan and check-ins are saved to your account.</p>
+      <div id="agErr" class="ag-err" role="alert"></div>
+    </div>
+  </div>
+</div>
+<button id="agOut" class="ag-out" type="button" hidden>Sign out</button>
+<script src="js/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/nxart.js"></script>
+<script src="js/app.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/polish.js" id="nocturne-polish-js"></script>
+<script src="js/art2.js" id="nocturne-art2"></script>
+<script src="js/trial.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/rewards.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/community.js"></script>
+<script src="js/gate.js"></script>
+</body>
+</html>
