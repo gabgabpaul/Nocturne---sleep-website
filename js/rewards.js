@@ -56,6 +56,7 @@
         '</div>' +
         '<p class="nx-rw-ms" id="nxRwMs" hidden></p>' +
         '<p class="nx-rw-tip" id="nxRwTip"></p>' +
+        '<p class="nx-rw-guest" id="nxRwGuest" hidden>Guest mode: this night is saved on this device only. A free account keeps your streak safe.</p>' +
         '<button type="button" class="btn-pri nx-rw-ok" id="nxRwOk">Nice</button>' +
       '</div>';
     document.body.appendChild(root);
@@ -90,6 +91,8 @@
       : (log.hit ? 'Same time tomorrow keeps the rhythm going.'
                  : 'A ten-minute wind-down before lights-out is an easy place to start.');
 
+    $('nxRwGuest').hidden = !(window.nxAuth && nxAuth.isGuest());
+
     lastFocus = document.activeElement;
     root.hidden = false;
     open = true;
@@ -114,7 +117,7 @@
     const nights = Object.keys(D.logs || {}).filter(k => !D.logs[k].demo).length;
     if (seen || nights < 2) return;
     try { localStorage.setItem('nocturne_prompt_seen', '1'); } catch (e) {}
-    setTimeout(() => nxAuth.prompt('Keep your check-ins safe. Create an account to sync them across devices and join Community. You can skip this.'), 700);
+    setTimeout(() => nxAuth.prompt('You have logged two nights as a guest. They are saved on this device only. Create an account to keep them safe and join Community. You can skip this.', { mode: 'up', from: 'checkin' }), 700);
   }
 
   // Watch the check-in button. Show the card only when a new night was really logged.

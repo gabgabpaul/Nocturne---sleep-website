@@ -6,3 +6,9 @@
 .ag-close{text-align:center;color:var(--mut);width:100%;margin-top:10px}
 .ag-recover{margin-top:4px}
 .ag-recover h2{margin:0 0 6px}
+
+/* "Why create an account" list, shown on the create-account tab when the screen was opened from a guest prompt. */
+.ag-perks{list-style:none;margin:-8px 0 18px;padding:12px 14px;display:grid;gap:8px;border-radius:14px;border:1px solid rgba(41,253,186,.25);background:rgba(41,253,186,.06)}
+.ag-perks[hidden]{display:none}
+.ag-perks li{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.4;color:#D5DDE3}
+.ag-perks li span{flex:none;color:var(--mint);font-weight:800}

@@ -66,6 +66,7 @@
 
   // ---------- data ----------
   async function load(force) {
+    if (window.nxAuth && nxAuth.isGuest()) { signedIn = false; joined = false; members = []; problem = ''; render(); return; }   // guests see the locked preview, no network
     if (!A || loading) return;
     if (!force && Date.now() - loadedAt < CACHE_MS && members !== null) return;
     loading = true;
@@ -115,8 +116,9 @@
     const N = window.NX;
     const r = N ? N.rk() : { i: 0, name: '' };
     const streak = myStreak();
-    return '<div class="pc cm-me">' + avatarHtml(myPhoto, myName || 'Me', 'big') +
-      '<div><b>Your passport</b><p class="cm-sub">Lvl ' + (r.i + 1) + ' · ' + esc(r.name) + ' · ' + D.xp + ' XP · ' + streak + '-day streak</p></div></div>';
+    const guest = window.nxAuth && nxAuth.isGuest();
+    return '<div class="pc cm-me' + (guest ? ' is-guest' : '') + '">' + (guest ? '<span class="cm-av big gst-av" aria-hidden="true">' + (window.nxGuestIcons ? nxGuestIcons.user : '?') + '</span>' : avatarHtml(myPhoto, myName || 'Me', 'big')) +
+      '<div><b>Your passport' + (guest ? ' <span class="gst-badge sm">Guest</span>' : '') + '</b><p class="cm-sub">Lvl ' + (r.i + 1) + ' · ' + esc(r.name) + ' · ' + D.xp + ' XP · ' + streak + '-day streak</p></div></div>';
   }
 
   function joinCard() {
@@ -164,6 +166,9 @@
   function render() {
     const root = $('#v-comm');
     if (!root) return;
+    const st = window.nxAuth && nxAuth.state ? nxAuth.state() : (signedIn ? 'member' : 'guest');
+    if (st === 'guest' && window.nxGuest) { root.innerHTML = passportCard() + nxGuest.communityLocked(); return; }
+    if (st === 'checking') { root.innerHTML = '<p class="cm-note">Loading Community…</p>'; return; }
     const refresh = '<div class="cm-bar"><span class="cm-count">' +
       (members ? members.length + (members.length === 1 ? ' member' : ' members') : '') + '</span>' +
       '<button type="button" class="btn-sec" id="cmRefresh"' + (loading ? ' disabled' : '') + '>' + (loading ? 'Loading…' : 'Refresh') + '</button></div>';
@@ -179,6 +184,8 @@
     const f = e.target.closest('[data-f]');
     if (f) { filter = f.dataset.f; render(); }
   });
+
+  document.addEventListener('nx:authstate', e => { if (e.detail && e.detail.state === 'member') { loadedAt = 0; members = null; } });
 
   window.nxCommunity = {
     render() { render(); load(false); }

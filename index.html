@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="css/community.css">
 <link rel="stylesheet" href="css/avatars.css">
 <link rel="stylesheet" href="css/auth.css">
+<link rel="stylesheet" href="css/guest.css">
 </head>
 <body class="intro-lock"><script>if(!(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)){document.body.classList.remove("intro-lock");document.documentElement.classList.add("ns")}</script>
 <div id="splash-screen" aria-hidden="true">
@@ -575,7 +576,7 @@
 
   <div class="foot-bot">
     <span>© 2026 Nocturne Labs. All rights reserved.</span>
-    <span>Educational sleep tool — not a substitute for clinical medical advice. Your sleep logs sync to your account and stay on this device too. <a class="help-link" href="#support" data-support="footer">Contact the developer</a></span>
+    <span>Educational sleep tool — not a substitute for clinical medical advice. <span class="gst-foot-member">Your sleep logs sync to your account and stay on this device too.</span><span class="gst-foot-guest">As a guest, your sleep logs stay on this device only.</span> <a class="help-link" href="#support" data-support="footer">Contact the developer</a></span>
   </div>
 </div>
 
@@ -625,6 +626,11 @@
     <div id="agBody">
       <h2 id="agTitle">Welcome back</h2>
       <p class="ag-sub" id="agSub">Sign in to open your planner.</p>
+      <ul class="ag-perks" id="agPerks" hidden>
+        <li><span aria-hidden="true">✓</span>Your check-ins and streak follow you to any device</li>
+        <li><span aria-hidden="true">✓</span>Safe even if you clear your browser</li>
+        <li><span aria-hidden="true">✓</span>Join Community and try Pro free for 14 days</li>
+      </ul>
       <form id="agForm" novalidate>
         <div class="ag-field" id="fName" hidden>
           <div class="ag-inp">
@@ -654,7 +660,7 @@
       </form>
       <p class="ag-note">Your plan and check-ins are saved to your account. Trouble signing in? <a class="help-link" href="#support" data-support="gate">Get help</a>.</p>
       <div id="agErr" class="ag-err" role="alert"></div>
-      <button id="agClose" class="ag-link ag-close" type="button" hidden>Continue without an account</button>
+      <button id="agClose" class="ag-link ag-close" type="button" hidden>Not now, keep using as a guest</button>
     </div>
     <div id="agRecover" class="ag-recover" hidden>
       <h2>Choose a new password</h2>
@@ -697,6 +703,7 @@
 <script src="js/sync.js"></script>
 <script src="js/community.js"></script>
 <script src="js/support.js"></script>
+<script src="js/guest.js"></script>
 <script src="js/gate.js"></script>
 </body>
 </html>

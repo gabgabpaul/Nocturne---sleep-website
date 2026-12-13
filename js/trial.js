@@ -3,6 +3,12 @@
   window.startTrial = async function (btn) {
     const note = m => { const f = document.getElementById('moFb'); if (f) f.textContent = m; };
     const A = window.NocturneAuth;
+    // A guest has no account to attach a trial to. Ask them to create one first, instead of failing in the database.
+    if (window.nxAuth && nxAuth.isGuest()) {
+      if (typeof closeM === 'function') closeM();
+      nxAuth.prompt('Create a free account to start your 14-day Pro trial. No card needed.', { mode: 'up', from: 'trial' });
+      return;
+    }
     if (!A) { note('Sign-in is not set up yet.'); return; }
     if (btn) { btn.disabled = true; btn.textContent = 'Starting your trial…'; }
     const { data, error } = await A.client.rpc('start_free_trial');

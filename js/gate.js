@@ -18,7 +18,12 @@
   const url = (window.NOCTURNE_CONFIG && window.NOCTURNE_CONFIG.SUPABASE_URL) || '';
   const configMissing = !A || /YOUR-|YOUR_/.test(url);
   const wait = ms => new Promise(res => setTimeout(res, REDUCE ? 0 : ms));
-  let mode = 'in', busy = false, guest = true, prompting = false;
+  let mode = 'in', busy = false, prompting = false;
+  // 'checking' while a saved session is being confirmed, so a signed-in person never sees guest screens flash.
+  // Supabase keeps its session in localStorage under sb-<project>-auth-token, so we can tell straight away.
+  const hasSavedSession = (() => { try { return Object.keys(localStorage).some(k => /^sb-.+-auth-token$/.test(k)); } catch (e) { return false; } })();
+  let authState = hasSavedSession && !configMissing ? 'checking' : 'guest';   // 'guest' | 'checking' | 'member'
+  const RESUME_KEY = 'nocturne_resume';
 
   // ---------- animation helpers. With reduced motion they jump straight to the end state. ----------
   function anim(target, to, dur = 0.4, ease = 'power2.out') {
@@ -46,11 +51,14 @@
   }
 
   // ---------- who is signed in ----------
-  function setGuest(v) {
-    guest = v;
-    $('agOut').hidden = v;
-    document.documentElement.dataset.guest = v ? '1' : '0';
+  function setAuthState(next) {
+    const changed = next !== authState;
+    authState = next;
+    $('agOut').hidden = next !== 'member';
+    document.documentElement.dataset.guest = next === 'guest' ? '1' : next === 'member' ? '0' : '?';
+    if (changed || !gate.dataset.announced) { gate.dataset.announced = '1'; document.dispatchEvent(new CustomEvent('nx:authstate', { detail: { state: next } })); }
   }
+  const setGuest = v => setAuthState(v ? 'guest' : 'member');
 
   // ---------- screens ----------
   function setView(view) {
@@ -69,14 +77,19 @@
     enter(gate, { opacity: 0 }, { opacity: 1 }, 0.35);
     enter(panel, { opacity: 0, y: 18, scale: 0.98 }, { opacity: 1, y: 0, scale: 1 }, 0.6, 'power3.out');
   }
-  function showPrompt(reason) {
+  // Opened from a guest screen. `opts.mode` picks the tab ('up' to create, 'in' to sign in) and `opts.from` says where it came from.
+  async function showPrompt(reason, opts) {
+    opts = opts || {};
     prompting = true;
+    if (opts.mode && opts.mode !== mode && !busy) await setMode(opts.mode, true);
     applyCopy();
     say(configMissing ? 'Sign-in is not set up yet. Add your Supabase URL and key to js/config.js.' : '');
     $('agGo').disabled = configMissing;
-    if (mode === 'in') $('agTitle').textContent = 'Keep your progress safe';
-    openGate('signin', reason || DEFAULT_REASON);
+    if (mode === 'in') $('agTitle').textContent = 'Welcome back';
+    openGate('signin', reason || (mode === 'up' ? COPY.up.sub : DEFAULT_REASON));
+    $('agPerks').hidden = mode !== 'up';
     (mode === 'in' ? $('agEmail') : $('agName')).focus();
+    try { sessionStorage.setItem(RESUME_KEY, JSON.stringify({ view: (window.NX && NX.view && NX.view()) || '', from: opts.from || '' })); } catch (e) {}
   }
   async function hidePrompt() {
     if (!prompting) return;
@@ -105,18 +118,27 @@
   function applyCopy() {
     const c = COPY[mode];
     $('agTitle').textContent = c.title;
-    $('agSub').textContent = prompting ? $('agSub').textContent : c.sub;
+    if (!prompting) $('agSub').textContent = c.sub;
     $('agGo').querySelector('.lbl').textContent = c.go;
     $('fName').hidden = mode === 'in';
     $('agMeter').hidden = mode === 'in';
     $('agForgot').hidden = mode !== 'in';
     $('agPass').setAttribute('autocomplete', mode === 'up' ? 'new-password' : 'current-password');
   }
-  async function setMode(next) {
+  async function setMode(next, instant) {
     if (next === mode || busy) return;
     mode = next;
     $('tabIn').setAttribute('aria-selected', String(mode === 'in'));
     $('tabUp').setAttribute('aria-selected', String(mode === 'up'));
+    $('agPerks').hidden = !(prompting && mode === 'up');
+    // Without the animation library (blocked, offline) the thumb is moved with plain CSS so it always matches the selected tab.
+    if (!GS) $('agThumb').style.transform = mode === 'up' ? 'translateX(100%)' : '';
+    if (instant) {
+      if (GS) GS.set($('agThumb'), { xPercent: mode === 'up' ? 100 : 0 });
+      applyCopy();
+      say('');
+      return;
+    }
     anim($('agThumb'), { xPercent: mode === 'up' ? 100 : 0 }, 0.45, 'power3.out');
     await anim($('agBody'), { opacity: 0, y: 6 }, 0.14, 'power1.in');
     applyCopy();
@@ -206,6 +228,8 @@
     $('agGo').querySelector('.lbl').textContent = 'Welcome';
     await wait(450);
     // Reload into the signed-in app. Guest progress on this device is already merged into the account.
+    // Remember to welcome them and take them back to the screen they were on.
+    try { const r = JSON.parse(sessionStorage.getItem(RESUME_KEY) || '{}'); r.welcome = mode === 'up' ? 'new' : 'back'; sessionStorage.setItem(RESUME_KEY, JSON.stringify(r)); } catch (e) {}
     location.replace(location.pathname);
   });
 
@@ -271,25 +295,40 @@
     const t = e.target.closest && e.target.closest('[data-auth]');
     if (!t) return;
     e.preventDefault();
-    showPrompt(t.dataset.authReason || undefined);
+    showPrompt(t.dataset.authReason || undefined, { mode: t.dataset.authMode, from: t.dataset.authFrom });
   });
-  window.nxAuth = { prompt: showPrompt, close: hidePrompt, isGuest: () => guest };
+  window.nxAuth = { prompt: showPrompt, close: hidePrompt, isGuest: () => authState === 'guest', state: () => authState };
+
+  // After signing in the page reloads. Put the person back where they were and say their progress came along.
+  function resume() {
+    let r = null;
+    try { r = JSON.parse(sessionStorage.getItem(RESUME_KEY) || 'null'); sessionStorage.removeItem(RESUME_KEY); } catch (e) {}
+    if (!r || !r.welcome) return;
+    const ok = ['home', 'today', 'log', 'learn', 'comm', 'me'];
+    if (r.view && ok.includes(r.view) && window.NX && NX.go) NX.go(r.view);
+    const nights = Object.keys(window.D && D.logs || {}).filter(k => !D.logs[k].demo).length;
+    const msg = r.welcome === 'new'
+      ? (nights ? 'Account created. Your ' + nights + (nights === 1 ? ' night is' : ' nights are') + ' now saved to it.' : 'Account created. Your progress is now saved to it.')
+      : 'Welcome back. Your progress is synced.';
+    setTimeout(() => { if (typeof showToast === 'function') showToast(msg); }, 600);
+  }
 
   // ---------- start ----------
   const recovering = /(^|[#&?])type=recovery(&|$)/.test(location.hash) || /(^|[#&?])type=recovery(&|$)/.test(location.search);
   applyCopy();
-  setGuest(true);
+  setAuthState(authState);
   gate.hidden = true;
   if (!configMissing) {
     A.client.auth.onAuthStateChange(evt => {
       if (evt === 'PASSWORD_RECOVERY') return showRecover();
-      if (evt === 'SIGNED_OUT') setGuest(true);
+      if (evt === 'SIGNED_OUT') setAuthState('guest');
     });
   }
   if (recovering && !configMissing) return showRecover();
   if (configMissing) return;   // the planner still opens, as a guest
   (async () => {
-    if (await unlock()) setGuest(false);
+    if (await unlock()) { setAuthState('member'); resume(); }
+    else setAuthState('guest');
     landIn();
   })();
 })();

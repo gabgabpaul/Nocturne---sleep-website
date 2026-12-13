@@ -7,12 +7,14 @@ nocturne/
 ├── index.html          Page markup, meta tags, font and library links
 ├── css/
 │   ├── styles.css      All styling
-│   └── profile.css     Header avatar and Profile view
+│   ├── profile.css     Header avatar and Profile view
+│   └── guest.css       Guest strip, guest cards, locked rows, Community preview
 ├── js/
 │   ├── nxart.js        Illustration SVG strings (loaded first)
 │   ├── app.js          Main app logic: planner, dial, wizard, viewer and pro modes
 │   ├── hero.js         Overview hero effects
 │   ├── profile.js      Profile view: identity, stats, ranks, badges, plan, account
+│   ├── guest.js        Guest experience: strip, cards and prompts (loads before gate.js)
 │   ├── polish.js       Polish and micro-interactions
 │   ├── art2.js         Second art layer
 │   └── admin-page.js   Admin dashboard logic (used by admin.html)
@@ -75,3 +77,18 @@ Setup, once: run `supabase/community.sql` after `progress.sql`. Each file checks
 Tap the avatar at the top right to open it. It shows your rank and XP, check-in streak, on-target rate, bedtime regularity, a 13-week check-in calendar, the rank ladder, 12 badges, your sleep window, your plan, and account settings (including Sign out). Everything is calculated from your real check-ins. Sample nights are left out.
 
 Optional, once: run `supabase/profile.sql` in the Supabase SQL Editor so a changed display name is saved to the account. Without it, the name and avatar are still saved on this device.
+
+## Guest experience
+
+Anyone can use the planner without an account. The app makes that state obvious, and offers a clear way out of it, on every screen. Files: `js/guest.js`, `css/guest.css`, and the sign-in state in `js/gate.js`.
+
+- **Always visible:** the header avatar shows a dashed ring and a "Guest" tag. The footer says logs stay on this device.
+- **Guest strip:** a slim bar under the navigation on Overview, Planner and Academy, with "Create account" and "Sign in".
+- **Log:** a card at the top explains that check-ins live only in this browser, and the backup note is honest about it. After a check-in, the reward card says the night is saved on this device only.
+- **Profile:** a guest hero ("You are a guest") replaces the name, email and Sign out. A "With a free account" card replaces the Pro membership card. Display name, photo and email rows are shown locked and open sign-up when tapped. Stats say they are counted from this device.
+- **Community:** guests see a "members only" card and a blurred placeholder board (no invented members), not an empty board.
+- **Pro trial:** the button reads "Create free account to start trial" and opens sign-up, instead of failing with "Please sign in first".
+- **Sign-up prompt:** opened from any guest button, it lands on the Create account tab with a short list of benefits and a "Not now, keep using as a guest" button. After one is created or signed in to, the app returns to the screen the person was on and says their progress came along.
+- **No guest flash for members:** `nxAuth.state()` is `guest`, `checking` or `member`. If a saved session exists, the state is `checking` until it is confirmed, and no guest screens are drawn. Listen for the `nx:authstate` event to react to changes.
+
+Any element with `data-auth` opens the prompt. Optional attributes: `data-auth-mode="up"` or `"in"` picks the tab, `data-auth-reason` sets the message, and `data-auth-from` records where it came from.

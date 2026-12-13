@@ -70,6 +70,9 @@
     return { name: name || 'Sleeper', known: !!name, avatar: mine.avatar || 'aurora' };
   }
   const initial = n => (String(n).trim()[0] || 'N').toUpperCase();
+  // A guest has no account. nxAuth (gate.js) knows; before it loads, fall back to "no user id".
+  const isGuest = () => window.nxAuth && nxAuth.isGuest ? nxAuth.isGuest() : !UID;
+  const G = () => window.nxGuest;
 
   /* ---------------------------------------------------------------- stats from real check-ins */
   function stats() {
@@ -161,6 +164,7 @@
 
   /* ---------------------------------------------------------------- sections */
   function secHero(st) {
+    if (isGuest() && G()) return G().profileHero(avatar(136, true), st);
     const r = NX.rk(), id = ident();
     const since = PROF && PROF.created_at ? new Date(PROF.created_at).toLocaleDateString(undefined, { month: 'short', year: 'numeric' }) : null;
     const plan = D.pro ? (D.trialEnds ? 'Pro trial' : 'Pro') : 'Free';
@@ -193,10 +197,12 @@
       T('vio', 'moon', st.total, 0, '', 'Nights logged', st.total ? (st.total === 1 ? '1 morning check-in' : st.total + ' morning check-ins') : 'Start with tonight') +
       T('mint', 'target', st.rate, 0, st.rate == null ? '' : '%', 'On target', st.total ? st.hits + ' of ' + st.total + ' nights' : 'Lights-out goal') +
       T('cy', 'sun', st.avg, 1, st.avg == null ? '' : '/5', 'Grogginess', st.avg == null ? 'Lower is better' : 'Last ' + Math.min(14, st.total) + ' mornings') +
+      (isGuest() ? '<p class="gst-devnote">' + PI.lock + '<span>Counted from this device only.</span></p>' : '') +
       '</section>';
   }
 
   function secMember() {
+    if (isGuest() && G()) return G().profilePerks();
     const left = D.trialEnds ? Math.max(0, Math.ceil((new Date(D.trialEnds) - Date.now()) / DAY)) : 0;
     const perks = ['7-night gentle reset', 'Nightstand mode', 'Brown noise & warm rain', 'Habit insights & trends'];
     let body;
@@ -325,7 +331,39 @@
       '<button type="button" class="btn-sec me-wide" data-act="planner">Adjust in planner' + PI.chev + '</button></section>';
   }
 
+  function secAccountGuest() {
+    const snd = $('#snd') && $('#snd').getAttribute('aria-pressed') === 'true';
+    const g = G();
+    const row = o => {
+      if (o.sw) {
+        return '<div class="me-row is-sw" data-tone="' + (o.tone || 'mint') + '"><span class="me-ric">' + PI[o.ic] + '</span>' +
+          '<span class="me-rt"><b>' + o.t + '</b><small>' + o.sub + '</small></span>' +
+          '<button type="button" class="sw" role="switch" aria-checked="' + !!o.on + '" data-act="' + o.act + '" aria-label="' + esc(o.t) + '"><span class="sw-k"></span></button></div>';
+      }
+      const tag = o.href ? 'a' : 'button';
+      const attr = o.href ? ' href="' + o.href + '"' : ' type="button" data-act="' + o.act + '"';
+      return '<' + tag + ' class="me-row"' + attr + ' data-tone="' + (o.tone || 'mint') + '"><span class="me-ric">' + PI[o.ic] + '</span>' +
+        '<span class="me-rt"><b>' + o.t + '</b>' + (o.sub ? '<small>' + o.sub + '</small>' : '') + '</span>' +
+        '<span class="me-rv">' + PI.chev + '</span></' + tag + '>';
+    };
+    return '<section class="me-card me-acct" data-in style="order:9" aria-label="Account and settings">' +
+      '<div class="me-h"><b>Account</b><span class="gst-lockpill">' + PI.lock + 'Guest</span></div><div class="me-list">' +
+      g.lockedRow(PI.user, 'Display name and photo', 'Set yours with an account', 'vio', 'Create a free account to set your display name and photo.') +
+      g.lockedRow(PI.mail, 'Email and sync', 'Stays on this device now', 'cy', 'Create a free account to sync your progress across devices.') +
+      row({ ic: 'mail', t: 'Help & contact', sub: 'Write to the developer', href: '#support', tone: 'cy' }) + '</div>' +
+      '<div class="me-h me-h2"><b>Preferences</b></div><div class="me-list">' +
+      row({ ic: 'bulb', t: 'Smart contextual tips', sub: 'Gentle nudges while you plan', sw: 1, on: D.tips !== false, act: 'tips', tone: 'amb' }) +
+      row({ ic: 'vol', t: 'Dial tick sound', sub: 'A soft click as you turn the dial', sw: 1, on: snd, act: 'sound', tone: 'vio' }) + '</div>' +
+      '<div class="me-h me-h2"><b>Data &amp; privacy</b></div><div class="me-list">' +
+      row({ ic: 'down', t: 'Export backup', sub: 'Save a copy as a file', act: 'export', tone: 'mint' }) +
+      row({ ic: 'up', t: 'Import backup', sub: 'Restore from an exported file', act: 'import', tone: 'cy' }) + '</div>' +
+      '<p class="me-priv">' + PI.shield + '<span>As a guest, your check-ins and plan are saved in this browser only. Clearing site data or switching devices removes them. Export a backup, or create an account to keep them safe.</span></p>' +
+      '<button type="button" class="btn-pri me-wide gst-bottom" data-auth data-auth-mode="up" data-auth-from="profile-bottom" data-auth-reason="Create a free account to keep your progress safe.">Create free account</button>' +
+      '<button type="button" class="gst-signin" data-auth data-auth-mode="in" data-auth-from="profile-bottom">Already have an account? Sign in</button></section>';
+  }
+
   function secAccount() {
+    if (isGuest() && G()) return secAccountGuest();
     const id = ident();
     const snd = $('#snd') && $('#snd').getAttribute('aria-pressed') === 'true';
     const row = o => {
@@ -344,7 +382,7 @@
     return '<section class="me-card me-acct" data-in style="order:9" aria-label="Account and settings">' +
       '<div class="me-h"><b>Account</b></div><div class="me-list">' +
       row({ ic: 'user', t: 'Display name', sub: esc(id.name), act: 'edit', tone: 'vio' }) +
-      row({ ic: 'mail', t: 'Email', sub: esc(EMAIL || 'Not signed in'), act: 'copy', tone: 'cy', nochev: true, val: 'Copy' }) +
+      row({ ic: 'mail', t: 'Email', sub: esc(EMAIL || '…'), act: 'copy', tone: 'cy', nochev: true, val: 'Copy' }) +
       row({ ic: 'mail', t: 'Help & contact', sub: 'Write to the developer', href: '#support', tone: 'cy' }) +
       admin + '</div>' +
       '<div class="me-h me-h2"><b>Preferences</b></div><div class="me-list">' +
@@ -367,14 +405,6 @@
       '<div class="me-bar"><button type="button" class="me-back" data-act="back" aria-label="Back">' + PI.back + '<span>Back</span></button><span class="me-bar-t">Profile</span><span class="me-bar-sp"></span></div>' +
       '<div class="me-grid"><div class="me-col">' + secHero(st) + secMember() + secSleep() + secAccount() + '</div>' +
       '<div class="me-col">' + secStats(st) + secConsistency(st) + secHeat(st) + secRanks() + secBadges(st) + '</div></div></div>';
-    if (!UID && window.nxAuth) {
-      const g = document.createElement('div');
-      g.className = 'pc me-guest';
-      g.innerHTML = '<b>You are using Nocturne as a guest.</b>' +
-        '<p class="cm-sub">Your planner and check-ins are saved on this device. Create an account to keep them safe across devices and join Community.</p>' +
-        '<button type="button" class="btn-pri" data-auth="profile" data-auth-reason="Create an account to keep your progress safe across devices.">Create account or sign in</button>';
-      root.querySelector('.me').prepend(g);
-    }
     syncHeader();
     if (animate) motion(); else countFinal();
   }
@@ -591,7 +621,7 @@
     }
     const a = t.dataset.act;
     if (a === 'back') NX.go(window.NXLAST && window.NXLAST !== 'me' ? window.NXLAST : 'home');
-    else if (a === 'edit') openEdit();
+    else if (a === 'edit') { if (isGuest() && window.nxAuth) nxAuth.prompt('Create a free account to set your display name, photo and avatar.', { mode: 'up', from: 'profile-edit' }); else openEdit(); }
     else if (a === 'badge') openBadge(+t.dataset.i);
     else if (a === 'plan') openBizModal('pro', t);
     else if (a === 'planner') NX.go('today');
