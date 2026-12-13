@@ -367,6 +367,14 @@
       '<div class="me-bar"><button type="button" class="me-back" data-act="back" aria-label="Back">' + PI.back + '<span>Back</span></button><span class="me-bar-t">Profile</span><span class="me-bar-sp"></span></div>' +
       '<div class="me-grid"><div class="me-col">' + secHero(st) + secMember() + secSleep() + secAccount() + '</div>' +
       '<div class="me-col">' + secStats(st) + secConsistency(st) + secHeat(st) + secRanks() + secBadges(st) + '</div></div></div>';
+    if (!UID && window.nxAuth) {
+      const g = document.createElement('div');
+      g.className = 'pc me-guest';
+      g.innerHTML = '<b>You are using Nocturne as a guest.</b>' +
+        '<p class="cm-sub">Your planner and check-ins are saved on this device. Create an account to keep them safe across devices and join Community.</p>' +
+        '<button type="button" class="btn-pri" data-auth="profile" data-auth-reason="Create an account to keep your progress safe across devices.">Create account or sign in</button>';
+      root.querySelector('.me').prepend(g);
+    }
     syncHeader();
     if (animate) motion(); else countFinal();
   }

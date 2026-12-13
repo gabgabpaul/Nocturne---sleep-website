@@ -56,6 +56,12 @@ Run these in the Supabase SQL Editor, once each, in this order: `schema.sql`, `p
 
 Open `admin.html` with an admin account. It needs `schema.sql`, `dashboard.sql`, `dashboard-stats.sql` and `support.sql`. From the dashboard an admin can change plans and roles, disable accounts, read the support inbox, and send password reset emails. Admins cannot see anyone's password, because Supabase stores only a one-way hash.
 
+## Sign-in
+
+The app opens straight into the planner, without an account. People are asked to sign in only when they need an account: to join Community, to keep progress across devices, after their second check-in (once), or from the Profile. Signing in merges the progress already on the device into the account.
+
+Forgot password: the sign-in screen emails a reset link. The link opens the app on a "Choose a new password" screen. In Supabase, add the app's address under Authentication > URL Configuration > Redirect URLs, or the reset link will not return to the app.
+
 ## Support
 
 People write to the developer inside the app (Profile, the footer, or the sign-in screen). Messages are stored in the database, and admins read them in the Support tab. Each person can send 5 messages a day. The stats file adds check-in counts and the "gone quiet" list. It returns counts and dates only, never anyone's sleep details.

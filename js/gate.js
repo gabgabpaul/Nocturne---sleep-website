@@ -1,4 +1,7 @@
-/* gate.js — sign-in and create-account screen with transitions. Loaded last, after app.js. */
+/* gate.js — sign-in, create account, forgot password, and choose-a-new-password.
+   Planner-first: the app opens without an account (a guest). This screen appears when someone asks for it
+   (any element with data-auth), after a few check-ins, or when a reset link is opened.
+   Loaded last, after app.js and the other modules. */
 (function () {
   const $ = id => document.getElementById(id);
   const A = window.NocturneAuth;
@@ -10,8 +13,12 @@
     in: { title: 'Welcome back', sub: 'Sign in to open your planner.', go: 'Sign in' },
     up: { title: 'Create your account', sub: 'Start planning your sleep in under a minute.', go: 'Create account' }
   };
+  const DEFAULT_REASON = COPY.in.sub;
   const LEVELS = ['', 'weak', 'fair', 'good', 'strong'];
-  let mode = 'in', busy = false;
+  const url = (window.NOCTURNE_CONFIG && window.NOCTURNE_CONFIG.SUPABASE_URL) || '';
+  const configMissing = !A || /YOUR-|YOUR_/.test(url);
+  const wait = ms => new Promise(res => setTimeout(res, REDUCE ? 0 : ms));
+  let mode = 'in', busy = false, guest = true, prompting = false;
 
   // ---------- animation helpers. With reduced motion they jump straight to the end state. ----------
   function anim(target, to, dur = 0.4, ease = 'power2.out') {
@@ -38,22 +45,52 @@
       { opacity: 1, y: 0, duration: 0.5, stagger: 0.06, ease: 'power2.out', clearProps: 'opacity,transform' });
   }
 
-  // ---------- screen states ----------
-  function showGate() {
+  // ---------- who is signed in ----------
+  function setGuest(v) {
+    guest = v;
+    $('agOut').hidden = v;
+    document.documentElement.dataset.guest = v ? '1' : '0';
+  }
+
+  // ---------- screens ----------
+  function setView(view) {
+    const recover = view === 'recover';
+    $('agBody').hidden = recover;
+    $('agRecover').hidden = !recover;
+    gate.querySelector('.ag-seg').hidden = recover;
+    $('agClose').hidden = recover || !prompting;
+  }
+  function openGate(view, reason) {
     gate.hidden = false;
     gate.style.opacity = '';
-    $('agOut').hidden = true;
     setBusy(false);
+    setView(view);
+    if (reason) $('agSub').textContent = reason;
     enter(gate, { opacity: 0 }, { opacity: 1 }, 0.35);
     enter(panel, { opacity: 0, y: 18, scale: 0.98 }, { opacity: 1, y: 0, scale: 1 }, 0.6, 'power3.out');
   }
-  async function leave() {
-    await anim(panel, { opacity: 0, scale: 0.96, y: -12 }, 0.45, 'power2.in');
-    await anim(gate, { opacity: 0 }, 0.3, 'power1.out');
+  function showPrompt(reason) {
+    prompting = true;
+    applyCopy();
+    say(configMissing ? 'Sign-in is not set up yet. Add your Supabase URL and key to js/config.js.' : '');
+    $('agGo').disabled = configMissing;
+    if (mode === 'in') $('agTitle').textContent = 'Keep your progress safe';
+    openGate('signin', reason || DEFAULT_REASON);
+    (mode === 'in' ? $('agEmail') : $('agName')).focus();
+  }
+  async function hidePrompt() {
+    if (!prompting) return;
+    prompting = false;
+    await anim(panel, { opacity: 0, scale: 0.96, y: -12 }, 0.35, 'power2.in');
+    await anim(gate, { opacity: 0 }, 0.25, 'power1.out');
     gate.hidden = true;
     gate.style.opacity = '';
-    $('agOut').hidden = false;
-    landIn();
+  }
+  function showRecover() {
+    prompting = false;
+    $('agNewPass').value = ''; $('agNewPass2').value = '';
+    $('agRecoverErr').textContent = '';
+    openGate('recover');
   }
 
   function say(msg) { $('agErr').textContent = msg || ''; }
@@ -68,10 +105,11 @@
   function applyCopy() {
     const c = COPY[mode];
     $('agTitle').textContent = c.title;
-    $('agSub').textContent = c.sub;
+    $('agSub').textContent = prompting ? $('agSub').textContent : c.sub;
     $('agGo').querySelector('.lbl').textContent = c.go;
     $('fName').hidden = mode === 'in';
     $('agMeter').hidden = mode === 'in';
+    $('agForgot').hidden = mode !== 'in';
     $('agPass').setAttribute('autocomplete', mode === 'up' ? 'new-password' : 'current-password');
   }
   async function setMode(next) {
@@ -123,18 +161,18 @@
     m = m || '';
     if (/invalid login/i.test(m)) return "That email and password don't match. Try again.";
     if (/already registered|already exists/i.test(m)) return 'An account with this email already exists. Sign in instead.';
-    if (/rate limit|too many/i.test(m)) return 'Too many attempts. Wait a minute and try again.';
+    if (/rate limit|too many|over_email_send_rate/i.test(m)) return 'Too many attempts. Wait a minute and try again.';
     if (/fetch/i.test(m)) return "Can't reach Supabase. Check SUPABASE_URL and SUPABASE_ANON_KEY in js/config.js.";
     return m;
   }
-  // Pro comes from the database, not the browser. Returns true when the planner can open.
+  // Pro comes from the database, not the browser. Returns true when someone is signed in.
   async function unlock() {
     const { data: { session } } = await A.client.auth.getSession();
     if (!session) return false;
     try { await A.client.rpc('expire_trial_if_due'); } catch (e) {}
     const p = await A.getProfile();
-    if (!p) { await A.signOut(); say('Could not load your account. Please sign in again.'); return false; }
-    if (p.disabled) { await A.signOut(); say('This account has been disabled. Contact the admin.'); return false; }
+    if (!p) { await A.signOut(); return false; }
+    if (p.disabled) { await A.signOut(); return false; }
     D.pro = p.plan === 'pro';
     D.trialEnds = p.pro_until || null;
     D.trialUsed = !!p.trial_used;
@@ -144,18 +182,10 @@
     return true;
   }
 
-  // ---------- setup ----------
-  const url = (window.NOCTURNE_CONFIG && window.NOCTURNE_CONFIG.SUPABASE_URL) || '';
-  if (!A || /YOUR-|YOUR_/.test(url)) {
-    showGate();
-    $('agGo').disabled = true;
-    say('Sign-in is not set up yet. Add your Supabase URL and key to js/config.js.');
-    return;
-  }
-
+  // ---------- sign in / create account (from a prompt) ----------
   $('agForm').addEventListener('submit', async e => {
     e.preventDefault();
-    if (busy) return;
+    if (busy || configMissing) return;
     say('');
     if (!validate()) return shake();
     setBusy(true, mode === 'in' ? 'Signing in…' : 'Creating account…');
@@ -170,17 +200,58 @@
       return say('Account created. Sign in with your email and password.');
     }
     if (!(await unlock())) { setBusy(false); return shake(); }
-    // Success: show a check, pause briefly, then move into the planner.
+    setGuest(false);
     $('agGo').classList.remove('loading');
     $('agGo').classList.add('done');
     $('agGo').querySelector('.lbl').textContent = 'Welcome';
-    await new Promise(res => setTimeout(res, REDUCE ? 0 : 450));
-    await leave();
-    busy = false;
+    await wait(450);
+    // Reload into the signed-in app. Guest progress on this device is already merged into the account.
+    location.replace(location.pathname);
   });
 
+  // ---------- forgot password: Supabase emails a link that brings the person back here ----------
+  $('agForgot').addEventListener('click', async () => {
+    const email = $('agEmail').value.trim();
+    if (!email || !$('agEmail').checkValidity()) {
+      setField($('agEmail'), 'Enter your email address first.');
+      $('agEmail').focus();
+      return;
+    }
+    const redirectTo = new URL('index.html', location.href).href;
+    const { error } = await A.client.auth.resetPasswordForEmail(email, { redirectTo });
+    say(error ? friendly(error.message) : 'If an account exists for ' + email + ', a reset link is on its way. Check your inbox.');
+  });
+
+  // ---------- choose a new password (opened from the reset link) ----------
+  $('agRecoverForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const p1 = $('agNewPass').value, p2 = $('agNewPass2').value;
+    const msg = p1.length < 6 ? 'Use at least 6 characters.' : p1 !== p2 ? "The two passwords don't match." : '';
+    if (msg) { $('agRecoverErr').textContent = msg; return shake(); }
+    const btn = $('agRecoverGo');
+    btn.disabled = true; btn.querySelector('.lbl').textContent = 'Saving…';
+    const { error } = await A.client.auth.updateUser({ password: p1 });
+    if (error) {
+      btn.disabled = false; btn.querySelector('.lbl').textContent = 'Save new password';
+      $('agRecoverErr').textContent = /same|different|previous/i.test(error.message || '')
+        ? 'Choose a password you have not used before.'
+        : 'This link has expired or was already used. Go back and ask for a new one.';
+      return shake();
+    }
+    btn.classList.add('done'); btn.querySelector('.lbl').textContent = 'Saved';
+    await wait(500);
+    location.replace(location.pathname);
+  });
+  $('agRecoverBack').addEventListener('click', async () => {
+    await A.client.auth.signOut();
+    location.replace(location.pathname);
+  });
+
+  // ---------- small controls ----------
   $('tabIn').addEventListener('click', () => setMode('in'));
   $('tabUp').addEventListener('click', () => setMode('up'));
+  $('agClose').addEventListener('click', hidePrompt);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && prompting) hidePrompt(); });
   $('agEye').addEventListener('click', () => {
     const p = $('agPass'), reveal = p.type === 'password';
     p.type = reveal ? 'text' : 'password';
@@ -194,8 +265,31 @@
   });
   document.querySelectorAll('.ag-field input').forEach(i => i.addEventListener('input', () => setField(i, '')));
   $('agOut').addEventListener('click', async () => { await A.signOut(); location.reload(); });
-  A.client.auth.onAuthStateChange(evt => { if (evt === 'SIGNED_OUT') showGate(); });
 
+  // Any element with data-auth opens this screen as a prompt. data-auth-reason says why.
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('[data-auth]');
+    if (!t) return;
+    e.preventDefault();
+    showPrompt(t.dataset.authReason || undefined);
+  });
+  window.nxAuth = { prompt: showPrompt, close: hidePrompt, isGuest: () => guest };
+
+  // ---------- start ----------
+  const recovering = /(^|[#&?])type=recovery(&|$)/.test(location.hash) || /(^|[#&?])type=recovery(&|$)/.test(location.search);
   applyCopy();
-  (async () => { if (await unlock()) leave(); else showGate(); })();
+  setGuest(true);
+  gate.hidden = true;
+  if (!configMissing) {
+    A.client.auth.onAuthStateChange(evt => {
+      if (evt === 'PASSWORD_RECOVERY') return showRecover();
+      if (evt === 'SIGNED_OUT') setGuest(true);
+    });
+  }
+  if (recovering && !configMissing) return showRecover();
+  if (configMissing) return;   // the planner still opens, as a guest
+  (async () => {
+    if (await unlock()) setGuest(false);
+    landIn();
+  })();
 })();

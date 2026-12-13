@@ -121,7 +121,8 @@
 
   function joinCard() {
     if (!signedIn) {
-      return '<div class="pc cm-join"><div><b>Community</b><p class="cm-sub">Sign in to see other members and join in.</p></div></div>';
+      return '<div class="pc cm-join"><div><b>Community</b><p class="cm-sub">Create an account or sign in to see other members and join in.</p>' +
+        '<button type="button" class="btn-pri" data-auth="community" data-auth-reason="Create an account to join Community and see other members.">Create account or sign in</button></div></div>';
     }
     return '<div class="pc cm-join"><div><b>Community</b>' +
       '<p class="cm-sub">Real members who chose to be listed. You appear with a nickname, level, streak and body clock type. Your logs and sleep times are never shown. Leave any time.</p></div>' +

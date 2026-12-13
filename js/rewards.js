@@ -103,6 +103,18 @@
     root.classList.remove('on');
     setTimeout(() => { root.hidden = true; }, 260);
     if (lastFocus && lastFocus.focus) lastFocus.focus();
+    askForAccount();
+  }
+
+  // Guests get one gentle invitation to create an account, after their second night, and only once.
+  function askForAccount() {
+    if (!window.nxAuth || !nxAuth.isGuest()) return;
+    let seen = '';
+    try { seen = localStorage.getItem('nocturne_prompt_seen') || ''; } catch (e) {}
+    const nights = Object.keys(D.logs || {}).filter(k => !D.logs[k].demo).length;
+    if (seen || nights < 2) return;
+    try { localStorage.setItem('nocturne_prompt_seen', '1'); } catch (e) {}
+    setTimeout(() => nxAuth.prompt('Keep your check-ins safe. Create an account to sync them across devices and join Community. You can skip this.'), 700);
   }
 
   // Watch the check-in button. Show the card only when a new night was really logged.

@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="css/rewards.css">
 <link rel="stylesheet" href="css/community.css">
 <link rel="stylesheet" href="css/avatars.css">
+<link rel="stylesheet" href="css/auth.css">
 </head>
 <body class="intro-lock"><script>if(!(matchMedia("(display-mode: standalone)").matches||navigator.standalone===true)){document.body.classList.remove("intro-lock");document.documentElement.classList.add("ns")}</script>
 <div id="splash-screen" aria-hidden="true">
@@ -600,7 +601,7 @@
   </div>
 </div>
 
-<div id="authGate" class="ag" role="dialog" aria-modal="true" aria-labelledby="agTitle">
+<div id="authGate" class="ag" role="dialog" aria-modal="true" aria-labelledby="agTitle" hidden>
   <div class="ag-aurora" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="ag-panel">
     <div class="ag-brand">
@@ -648,10 +649,35 @@
           <div class="ag-meter" id="agMeter" hidden><i></i><i></i><i></i><i></i></div>
           <small class="ag-hint"></small>
         </div>
+        <button id="agForgot" class="ag-link" type="button" hidden>Forgot password?</button>
         <button id="agGo" class="ag-go" type="submit"><span class="lbl">Sign in</span><span class="spin" aria-hidden="true"></span></button>
       </form>
       <p class="ag-note">Your plan and check-ins are saved to your account. Trouble signing in? <a class="help-link" href="#support" data-support="gate">Get help</a>.</p>
       <div id="agErr" class="ag-err" role="alert"></div>
+      <button id="agClose" class="ag-link ag-close" type="button" hidden>Continue without an account</button>
+    </div>
+    <div id="agRecover" class="ag-recover" hidden>
+      <h2>Choose a new password</h2>
+      <p class="ag-sub">Set a new password for your account.</p>
+      <form id="agRecoverForm" novalidate>
+        <div class="ag-field">
+          <div class="ag-inp has-eye">
+            <input id="agNewPass" type="password" placeholder=" " autocomplete="new-password" minlength="6" required>
+            <label for="agNewPass">New password</label>
+          </div>
+          <small class="ag-hint"></small>
+        </div>
+        <div class="ag-field">
+          <div class="ag-inp">
+            <input id="agNewPass2" type="password" placeholder=" " autocomplete="new-password" minlength="6" required>
+            <label for="agNewPass2">Repeat it</label>
+          </div>
+          <small class="ag-hint"></small>
+        </div>
+        <button id="agRecoverGo" class="ag-go" type="submit"><span class="lbl">Save new password</span><span class="spin" aria-hidden="true"></span></button>
+      </form>
+      <div id="agRecoverErr" class="ag-err" role="alert"></div>
+      <button id="agRecoverBack" class="ag-link" type="button">Send me a new link instead</button>
     </div>
   </div>
 </div>

@@ -5,5 +5,6 @@
    Never put the service_role key in this file. */
 window.NOCTURNE_CONFIG = {
   SUPABASE_URL: 'https://niekoprponuhguoaqtsn.supabase.co',
-  SUPABASE_ANON_KEY: 'sb_publishable_6-TEAtL34o-MC_8SVWsfpw_72ctQybb'
+  SUPABASE_ANON_KEY: 'sb_publishable_6-TEAtL34o-MC_8SVWsfpw_72ctQybb
+'
 };
