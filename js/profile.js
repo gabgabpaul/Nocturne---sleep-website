@@ -345,7 +345,7 @@
       '<div class="me-h"><b>Account</b></div><div class="me-list">' +
       row({ ic: 'user', t: 'Display name', sub: esc(id.name), act: 'edit', tone: 'vio' }) +
       row({ ic: 'mail', t: 'Email', sub: esc(EMAIL || 'Not signed in'), act: 'copy', tone: 'cy', nochev: true, val: 'Copy' }) +
-      row({ ic: 'mail', t: 'Help & contact', sub: 'Email the developer', href: 'mailto:tatelgabrielpaul@gmail.com?subject=' + encodeURIComponent('Nocturne help'), tone: 'cy' }) +
+      row({ ic: 'mail', t: 'Help & contact', sub: 'Write to the developer', href: '#support', tone: 'cy' }) +
       admin + '</div>' +
       '<div class="me-h me-h2"><b>Preferences</b></div><div class="me-list">' +
       row({ ic: 'bulb', t: 'Smart contextual tips', sub: 'Gentle nudges while you plan', sw: 1, on: D.tips !== false, act: 'tips', tone: 'amb' }) +

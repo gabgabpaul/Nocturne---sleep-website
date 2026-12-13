@@ -40,3 +40,20 @@
 @media (prefers-reduced-motion: reduce){
   .nx-rw,.nx-rw-card,.nx-sync{transition:none}
 }
+
+/* in-app support form (support.js) */
+.nx-sup{padding:16px}
+.nx-sup-card{text-align:left;max-width:440px;padding:22px 20px 20px}
+.nx-sup-card h2{font-size:22px;margin:0}
+.nx-sup-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.nx-sup-lead{margin:0 0 14px;font:400 14px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;color:#A9B4C8}
+.nx-sup-lbl{display:block;margin:12px 0 6px;font:600 12px/1.2 'Plus Jakarta Sans',system-ui,sans-serif;color:#9AA8BA;text-transform:uppercase;letter-spacing:.06em}
+.nx-sup-in{width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(232,238,242,.14);background:#0B1024;color:#E8EEF2;font:400 15px/1.4 'Plus Jakarta Sans',system-ui,sans-serif}
+.nx-sup-in:focus-visible{outline:2px solid #29FDBA;outline-offset:2px}
+textarea.nx-sup-in{resize:vertical;min-height:120px}
+.nx-sup-meta{display:flex;justify-content:space-between;gap:10px;margin:6px 0 14px;min-height:18px}
+.nx-sup-meta small{color:#9AA8BA;font-size:12px}
+#supErr{color:#FFB86B!important}
+.nx-sup-card .nx-rw-ok{width:100%}
+
+.nx-sup [hidden]{display:none!important}

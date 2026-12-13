@@ -100,6 +100,16 @@
     renderOverview();
     renderUsers();
     renderActivity();
+    loadSupport();
+  }
+
+  // ---------- password reset (Supabase sends the email; the admin never sees the password) ----------
+  async function sendReset(email) {
+    if (!email) return setMsg('This account has no email address.', true);
+    const redirectTo = new URL('index.html', location.href).href;
+    const { error } = await A.client.auth.resetPasswordForEmail(email, { redirectTo });
+    if (error) return setMsg('Could not send the reset email: ' + error.message, true);
+    setMsg('Reset email requested for ' + email + '. If an account exists for it, the email arrives shortly. The person picks their own new password.');
   }
 
   async function change(user, patch) {
@@ -257,8 +267,10 @@
       el('div', { textContent: String(s.nights || 0) }),
       el('div', { className: 'mail', textContent: s.last_day ? 'last ' + ago(new Date(s.last_day + 'T12:00')) : (statsOk ? 'never' : '–') })
     ]);
+    const resetBtn = el('button', { type: 'button', className: 'mini', textContent: 'Send reset email' });
+    resetBtn.addEventListener('click', () => sendReset(u.email));
     return el('tr', {}, [
-      el('td', {}, [name, el('div', { className: 'mail', textContent: label })]),
+      el('td', {}, [name, el('div', { className: 'mail', textContent: label }), resetBtn]),
       cell(el('div', {}, planChildren)),
       cell(select([['user', 'User'], ['admin', 'Admin']], u.role, v => change(u, { role: v }), isMe, 'Role for ' + label)),
       checks,
@@ -291,6 +303,66 @@
       list.append(el('li', {}, [el('span', { className: 'when', textContent: ago(e.at) }), el('span', { textContent: text })]));
     });
   }
+
+  // ---------- support inbox ----------
+  let supStatus = 'open';
+  let supRows = [];
+
+  async function loadSupport() {
+    if (!A) return;
+    const { data, error } = await A.client.rpc('admin_support_list', { p_status: supStatus });
+    if (error) {
+      $('#supList').textContent = '';
+      $('#supList').append(el('p', { className: 'note', textContent: 'The inbox is not set up yet. Run supabase/support.sql in Supabase, then press Refresh.' }));
+      return;
+    }
+    supRows = data || [];
+    renderSupport();
+  }
+
+  function renderSupport() {
+    const list = $('#supList'); list.textContent = '';
+    document.querySelectorAll('#supPills button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.st === supStatus)));
+    $('#supCount').textContent = supRows.length + (supRows.length === 1 ? ' message' : ' messages') + (supStatus === 'all' ? '' : ' · ' + supStatus);
+    const badge = $('#supBadge');
+    if (supStatus === 'open') { badge.hidden = supRows.length === 0; badge.textContent = String(supRows.length); }
+    if (!supRows.length) { list.append(el('p', { className: 'empty', textContent: 'Nothing here.' })); return; }
+    supRows.forEach(m => list.append(supportCard(m)));
+  }
+
+  function supportCard(m) {
+    const done = m.status === 'resolved';
+    const toggle = el('button', { type: 'button', textContent: done ? 'Reopen' : 'Mark resolved' });
+    toggle.addEventListener('click', () => setSupStatus(m.message_id, done ? 'open' : 'resolved'));
+    const reset = el('button', { type: 'button', textContent: 'Send password reset' });
+    reset.addEventListener('click', () => sendReset(m.from_email));
+    const copy = el('button', { type: 'button', textContent: 'Copy email' });
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(m.from_email); setMsg('Copied ' + m.from_email + '.'); }
+      catch (e) { setMsg('Could not copy. The address is ' + m.from_email + '.', true); }
+    });
+    return el('article', { className: 'card sup-item' + (done ? ' done' : '') }, [
+      el('div', { className: 'sup-top' }, [
+        el('b', { textContent: m.subject }),
+        el('span', { className: 'mail', textContent: ago(m.created_at) })
+      ]),
+      el('div', { className: 'mail', textContent: m.from_email }),
+      el('p', { className: 'sup-body', textContent: m.body }),
+      el('div', { className: 'sup-acts' }, [toggle, reset, copy])
+    ]);
+  }
+
+  async function setSupStatus(id, status) {
+    const { error } = await A.client.rpc('admin_set_support_status', { p_message_id: id, p_status: status });
+    if (error) return setMsg('Could not update the message: ' + error.message, true);
+    setMsg(status === 'resolved' ? 'Marked resolved.' : 'Reopened.');
+    loadSupport();
+  }
+
+  document.querySelectorAll('#supPills button').forEach(b => b.addEventListener('click', () => {
+    supStatus = b.dataset.st; loadSupport();
+  }));
+  document.querySelector('[data-tab="support"]').addEventListener('click', loadSupport);
 
   // ---------- events ----------
   $('#search').addEventListener('input', e => { search = e.target.value.trim(); renderUsers(); });

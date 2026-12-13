@@ -89,6 +89,13 @@
   td.num{font-family:'JetBrains Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
   .name{font-weight:600}
   .tag{color:var(--mint);font-size:11px;margin-left:6px}
+  .badge{display:inline-block;min-width:20px;padding:1px 7px;margin-left:6px;border-radius:999px;background:var(--amber);color:#030412;font:700 11px/1.5 'JetBrains Mono',ui-monospace,monospace;text-align:center}
+  .mini{padding:4px 9px;font-size:12px;margin-top:6px;border-radius:8px}
+  .sup-item{display:block}
+  .sup-item .sup-top{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .sup-item .sup-body{white-space:pre-wrap;margin:10px 0;color:var(--ink);font-size:14px;line-height:1.55}
+  .sup-item .sup-acts{display:flex;gap:8px;flex-wrap:wrap}
+  .sup-item.done{opacity:.65}
   .feed{list-style:none;margin:0;padding:0}
   .feed li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid var(--line2)}
   .feed li:first-child{border-top:0}
@@ -139,6 +146,7 @@
     <nav class="tabs" aria-label="Admin sections">
       <button type="button" data-tab="overview" aria-selected="true">Overview</button>
       <button type="button" data-tab="users" aria-selected="false">Users</button>
+      <button type="button" data-tab="support" aria-selected="false">Support <span class="badge" id="supBadge" hidden></span></button>
       <button type="button" data-tab="activity" aria-selected="false">Activity</button>
     </nav>
 
@@ -197,6 +205,19 @@
           <tbody id="rows"></tbody>
         </table>
       </div>
+    </section>
+
+    <!-- Support inbox -->
+    <section data-sec="support" hidden>
+      <div class="toolbar">
+        <div class="pills" id="supPills" role="group" aria-label="Filter messages" style="margin:0">
+          <button type="button" data-st="open" aria-pressed="true">Open</button>
+          <button type="button" data-st="resolved" aria-pressed="false">Resolved</button>
+          <button type="button" data-st="all" aria-pressed="false">All</button>
+        </div>
+      </div>
+      <div class="count" id="supCount"></div>
+      <div id="supList" class="stack"></div>
     </section>
 
     <!-- Activity -->

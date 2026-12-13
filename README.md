@@ -50,11 +50,15 @@ Files: `js/sync.js` (pull, merge and upload progress) and `js/rewards.js` (the c
 
 ## Database setup
 
-Run these in the Supabase SQL Editor, once each, in this order: `schema.sql`, `profile.sql`, `trial.sql`, `dashboard.sql`, `progress.sql`, `dashboard-stats.sql`, `avatars.sql`, `community.sql`, `avatars.sql`. All of them are safe to run again.
+Run these in the Supabase SQL Editor, once each, in this order: `schema.sql`, `profile.sql`, `trial.sql`, `dashboard.sql`, `progress.sql`, `dashboard-stats.sql`, `avatars.sql`, `community.sql`, `avatars.sql`, `support.sql`. All of them are safe to run again.
 
 ## Admin dashboard
 
-Open `admin.html` with an admin account. It needs `schema.sql`, `dashboard.sql` and `dashboard-stats.sql`. The stats file adds check-in counts and the "gone quiet" list. It returns counts and dates only, never anyone's sleep details.
+Open `admin.html` with an admin account. It needs `schema.sql`, `dashboard.sql`, `dashboard-stats.sql` and `support.sql`. From the dashboard an admin can change plans and roles, disable accounts, read the support inbox, and send password reset emails. Admins cannot see anyone's password, because Supabase stores only a one-way hash.
+
+## Support
+
+People write to the developer inside the app (Profile, the footer, or the sign-in screen). Messages are stored in the database, and admins read them in the Support tab. Each person can send 5 messages a day. The stats file adds check-in counts and the "gone quiet" list. It returns counts and dates only, never anyone's sleep details.
 
 ## Community
 
