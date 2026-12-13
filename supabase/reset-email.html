@@ -1,0 +1,10 @@
+<!-- Nocturne: "Reset Password" email.
+     Supabase dashboard -> Authentication -> Emails -> Reset Password -> paste this in the message body, then Save.
+     Subject suggestion: Reset your Nocturne password
+     The link MUST be {{ .ConfirmationURL }}. Supabase fills it in with a one-time link that returns to your
+     Redirect URL (see README, "Sign-in"). Do not replace it with {{ .SiteURL }}: that only opens the home page
+     and never signs the person in to choose a new password. -->
+<h2>Reset your password</h2>
+<p>We received a request to reset your password. Follow the link below to choose a new one.</p>
+<p><a href="{{ .ConfirmationURL }}">Reset password</a></p>
+<p>If you didn't request this, you can safely ignore this email.</p>

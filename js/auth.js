@@ -1,4 +1,8 @@
 /* auth.js — sign-in, sign-up, and profile lookup using Supabase. */
+// Remember how the page was opened. Supabase removes a reset link's tokens from the address bar as soon as it
+// reads them, so gate.js uses this copy to tell a reset link (or a broken one) from a normal visit.
+window.NOCTURNE_ENTRY = { hash: location.hash || '', search: location.search || '' };
+
 (function () {
   const cfg = window.NOCTURNE_CONFIG;
   if (!window.supabase || !cfg) {

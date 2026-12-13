@@ -42,7 +42,8 @@
 }
 
 /* in-app support form (support.js) */
-.nx-sup{padding:16px}
+/* Above the sign-in screen (.ag, z-index 2147483646), so Get help opens in front of it, not behind it. */
+.nx-sup{padding:16px;z-index:2147483647}
 .nx-sup-card{text-align:left;max-width:440px;padding:22px 20px 20px}
 .nx-sup-card h2{font-size:22px;margin:0}
 .nx-sup-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}

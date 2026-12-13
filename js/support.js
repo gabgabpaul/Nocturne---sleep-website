@@ -39,7 +39,8 @@
     $('supX').addEventListener('click', hide);
     $('supClose').addEventListener('click', hide);
     root.addEventListener('click', e => { if (e.target === root) hide(); });
-    document.addEventListener('keydown', e => { if (!root.hidden && e.key === 'Escape') hide(); });
+    // Capture phase, so Escape closes only this form and not the sign-in screen underneath it.
+    window.addEventListener('keydown', e => { if (!root.hidden && e.key === 'Escape') { e.stopImmediatePropagation(); hide(); } }, true);
     $('supBody').addEventListener('input', () => { $('supCount').textContent = $('supBody').value.length + ' / 2000'; $('supErr').textContent = ''; });
     $('supEmail').addEventListener('input', () => { $('supErr').textContent = ''; });
     $('supSend').addEventListener('click', send);
@@ -58,7 +59,9 @@
       ? 'We reply to the email on your account.'
       : 'Tell us what went wrong. We will reply to the email you give.';
     $('supEmailWrap').hidden = signedIn; $('supEmail').hidden = signedIn;
-    $('supEmail').value = $('supEmail').value || '';
+    // Opened from the sign-in screen: reuse the email they already typed there.
+    const typed = from === 'gate' && document.getElementById('agEmail');
+    $('supEmail').value = $('supEmail').value || (typed && typed.value.trim()) || '';
     $('supSubject').value = from === 'gate' ? 'Sign-in problem' : 'Feedback';
     $('supErr').textContent = '';
     $('supSend').disabled = false; $('supSend').textContent = 'Send message';

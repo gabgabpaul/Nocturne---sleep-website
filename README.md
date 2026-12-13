@@ -62,7 +62,17 @@ Open `admin.html` with an admin account. It needs `schema.sql`, `dashboard.sql`,
 
 The app opens straight into the planner, without an account. People are asked to sign in only when they need an account: to join Community, to keep progress across devices, after their second check-in (once), or from the Profile. Signing in merges the progress already on the device into the account.
 
-Forgot password: the sign-in screen emails a reset link. The link opens the app on a "Choose a new password" screen. In Supabase, add the app's address under Authentication > URL Configuration > Redirect URLs, or the reset link will not return to the app.
+Forgot password: the sign-in screen emails a reset link. The link opens the app on a "Choose a new password" screen.
+
+**The reset link only works if Supabase knows where to send people.** Set this once, in Supabase under Authentication > URL Configuration:
+
+- **Site URL:** the address the app runs at, for example `http://127.0.0.1:5500` while testing with Live Server, or your real web address once it is hosted. If this is left at the default (`http://localhost:3000`), every email link lands on a page that does not exist.
+- **Redirect URLs:** add the same address with `/**` on the end, for example `http://127.0.0.1:5500/**`. Add `http://localhost:5500/**` too if you ever open the app that way, because `127.0.0.1` and `localhost` count as different addresses. Add your hosted address the same way.
+- **Email template** (Authentication > Emails > Reset Password): the link must use `{{ .ConfirmationURL }}`. A ready-made template is in `supabase/reset-email.html`. Paste it in and save.
+
+The app must be opened from a web address (Live Server or a host). A page opened by double-clicking `index.html` (`file://`) cannot be reached by an email link, and the app says so instead of sending one. When you press Forgot password, the browser console prints the exact address the link will return to, which is the one to allow in Supabase.
+
+If a link is expired, already used, or was opened first by an email scanner, the app opens the sign-in screen with a message and lets the person ask for a new link. Supabase also limits reset emails to about one per minute per address.
 
 ## Support
 

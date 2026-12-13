@@ -12,3 +12,6 @@
 .ag-perks[hidden]{display:none}
 .ag-perks li{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.4;color:#D5DDE3}
 .ag-perks li span{flex:none;color:var(--mint);font-weight:800}
+
+/* Status line under the form: orange for problems, mint when something worked (e.g. reset link sent). */
+.ag-err.ok{color:var(--mint)}

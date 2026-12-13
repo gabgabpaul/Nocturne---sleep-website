@@ -106,7 +106,7 @@
     openGate('recover');
   }
 
-  function say(msg) { $('agErr').textContent = msg || ''; }
+  function say(msg, ok) { const e = $('agErr'); e.textContent = msg || ''; e.classList.toggle('ok', !!ok && !!msg); }
   function setBusy(on, text) {
     busy = on;
     const b = $('agGo');
@@ -184,6 +184,7 @@
     if (/invalid login/i.test(m)) return "That email and password don't match. Try again.";
     if (/already registered|already exists/i.test(m)) return 'An account with this email already exists. Sign in instead.';
     if (/rate limit|too many|over_email_send_rate/i.test(m)) return 'Too many attempts. Wait a minute and try again.';
+    if (/expired|invalid.*(link|token)|otp/i.test(m)) return 'That reset link has expired or was already used. Ask for a new one with Forgot password.';
     if (/fetch/i.test(m)) return "Can't reach Supabase. Check SUPABASE_URL and SUPABASE_ANON_KEY in js/config.js.";
     return m;
   }
@@ -234,16 +235,31 @@
   });
 
   // ---------- forgot password: Supabase emails a link that brings the person back here ----------
+  let resetting = false;
+  // Where the email link sends the person. This exact address must be allowed in Supabase:
+  // Authentication > URL Configuration > Redirect URLs (see README, "Sign-in").
+  const resetUrl = () => new URL('index.html', location.href).href;
   $('agForgot').addEventListener('click', async () => {
+    if (resetting) return;
+    if (configMissing) return say('Sign-in is not set up yet. Add your Supabase URL and key to js/config.js.');
     const email = $('agEmail').value.trim();
     if (!email || !$('agEmail').checkValidity()) {
       setField($('agEmail'), 'Enter your email address first.');
       $('agEmail').focus();
       return;
     }
-    const redirectTo = new URL('index.html', location.href).href;
-    const { error } = await A.client.auth.resetPasswordForEmail(email, { redirectTo });
-    say(error ? friendly(error.message) : 'If an account exists for ' + email + ', a reset link is on its way. Check your inbox.');
+    // A page opened straight from a folder (file://) has no web address, so no email link can ever lead back to it.
+    if (location.protocol === 'file:') {
+      return say("Reset links can't open a page saved on your computer. Open Nocturne with Live Server or from its web address, then try again.");
+    }
+    resetting = true; $('agForgot').disabled = true; say('');
+    const redirectTo = resetUrl();
+    console.info('Nocturne: password reset link will return to', redirectTo, '(this address must be in Supabase > Authentication > URL Configuration > Redirect URLs)');
+    let error = null;
+    try { ({ error } = await A.client.auth.resetPasswordForEmail(email, { redirectTo })); }
+    catch (e) { error = e || { message: 'fetch failed' }; }
+    resetting = false; $('agForgot').disabled = false;
+    say(error ? friendly(error.message) : 'If an account exists for ' + email + ', a reset link is on its way. Check your inbox and spam folder.', !error);
   });
 
   // ---------- choose a new password (opened from the reset link) ----------
@@ -254,7 +270,9 @@
     if (msg) { $('agRecoverErr').textContent = msg; return shake(); }
     const btn = $('agRecoverGo');
     btn.disabled = true; btn.querySelector('.lbl').textContent = 'Saving…';
-    const { error } = await A.client.auth.updateUser({ password: p1 });
+    // The link signs the person in for a moment; wait for that to finish, and say so plainly if it never did.
+    const { data: { session } } = await A.client.auth.getSession();
+    const { error } = session ? await A.client.auth.updateUser({ password: p1 }) : { error: { message: 'link expired' } };
     if (error) {
       btn.disabled = false; btn.querySelector('.lbl').textContent = 'Save new password';
       $('agRecoverErr').textContent = /same|different|previous/i.test(error.message || '')
@@ -268,7 +286,8 @@
   });
   $('agRecoverBack').addEventListener('click', async () => {
     await A.client.auth.signOut();
-    location.replace(location.pathname);
+    await showPrompt(undefined, { mode: 'in', from: 'reset' });
+    say('Enter your email, then tap Forgot password to get a new link.', true);
   });
 
   // ---------- small controls ----------
@@ -314,7 +333,18 @@
   }
 
   // ---------- start ----------
-  const recovering = /(^|[#&?])type=recovery(&|$)/.test(location.hash) || /(^|[#&?])type=recovery(&|$)/.test(location.search);
+  // How the page was opened. auth.js saved this before Supabase cleared the link's tokens from the address bar.
+  const entry = window.NOCTURNE_ENTRY || { hash: location.hash, search: location.search };
+  const linkParams = new URLSearchParams(String(entry.hash || '').replace(/^#/, '') + '&' + String(entry.search || '').replace(/^\?/, ''));
+  // A reset link that Supabase refused (expired, already used, or opened by an email scanner first) comes back as #error=...
+  const linkProblem = !!(linkParams.get('error') || linkParams.get('error_code'));
+  const tokenHash = linkParams.get('token_hash');       // links from a custom email template that uses {{ .TokenHash }}
+  const recovering = linkParams.get('type') === 'recovery' && !linkProblem;
+  if ((linkProblem || tokenHash) && history.replaceState) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
+  async function showLinkProblem() {
+    await showPrompt(undefined, { mode: 'in', from: 'reset' });
+    say('That reset link has expired or was already used. Enter your email, then tap Forgot password to get a new one.');
+  }
   applyCopy();
   setAuthState(authState);
   gate.hidden = true;
@@ -324,11 +354,20 @@
       if (evt === 'SIGNED_OUT') setAuthState('guest');
     });
   }
-  if (recovering && !configMissing) return showRecover();
+  if (recovering && !configMissing) {
+    showRecover();
+    if (tokenHash) {
+      A.client.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' })
+        .then(({ error }) => { if (error) showLinkProblem(); })
+        .catch(showLinkProblem);
+    }
+    return;
+  }
   if (configMissing) return;   // the planner still opens, as a guest
   (async () => {
     if (await unlock()) { setAuthState('member'); resume(); }
     else setAuthState('guest');
     landIn();
+    if (linkProblem && authState === 'guest') showLinkProblem();
   })();
 })();
