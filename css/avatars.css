@@ -1,0 +1,6 @@
+/* avatars.css — profile photos in the header, Profile, Edit profile and Community.
+   The photo fills its circle exactly: the circles are grids, so the photo is pinned to the edges. */
+.me-face,.cm-av{position:relative;overflow:hidden}
+.me-face>.me-photo,.cm-av>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block;max-width:none}
+.me-photo-row{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.me-photo-row button:disabled{opacity:.55;cursor:not-allowed}

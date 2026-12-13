@@ -22,6 +22,7 @@
   let problem = '';         // a friendly message when the board cannot load
   let busy = false;
   let myName = '';          // your display name, for your own passport card
+  let myPhoto = null;       // your photo path, if you have one
 
   const $ = s => document.querySelector(s);
   const pad = n => String(n).padStart(2, '0');
@@ -44,6 +45,14 @@
     if (n === 1) return 'checked in yesterday';
     return 'checked in ' + n + ' days ago';
   }
+  // A member's photo when they have one, otherwise their initials. Photos come from the public avatars bucket.
+  function avatarHtml(path, name, size) {
+    const src = path && window.nxPhoto ? window.nxPhoto.photoUrl(path) : null;
+    const cls = 'cm-av' + (size ? ' ' + size : '');
+    return src
+      ? '<span class="' + cls + '" aria-hidden="true"><img src="' + esc(src) + '" alt=""></span>'
+      : '<span class="' + cls + '" aria-hidden="true">' + esc(initials(name)) + '</span>';
+  }
   function initials(name) {
     return String(name || '?').split(' ').filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join('');
   }
@@ -65,7 +74,7 @@
       const { data: { session } } = await A.client.auth.getSession();
       signedIn = !!session;
       if (!signedIn) { members = []; joined = false; problem = ''; return; }
-      if (!myName && A.getProfile) { const me = await A.getProfile(); myName = (me && me.display_name) || ''; }
+      if (!myName && A.getProfile) { const me = await A.getProfile(); myName = (me && me.display_name) || ''; myPhoto = (me && me.avatar_path) || null; }
       const [status, board] = await Promise.all([
         A.client.rpc('my_community_status'),
         A.client.from('community_board').select('*')
@@ -106,7 +115,7 @@
     const N = window.NX;
     const r = N ? N.rk() : { i: 0, name: '' };
     const streak = myStreak();
-    return '<div class="pc cm-me"><span class="cm-av big" aria-hidden="true">' + esc(initials(myName || 'Me')) + '</span>' +
+    return '<div class="pc cm-me">' + avatarHtml(myPhoto, myName || 'Me', 'big') +
       '<div><b>Your passport</b><p class="cm-sub">Lvl ' + (r.i + 1) + ' · ' + esc(r.name) + ' · ' + D.xp + ' XP · ' + streak + '-day streak</p></div></div>';
   }
 
@@ -127,7 +136,7 @@
 
   function card(m) {
     return '<article class="pc cm-card' + (m.is_me ? ' me' : '') + '" aria-label="' + esc(m.nickname) + '">' +
-      '<span class="cm-av" aria-hidden="true">' + esc(initials(m.nickname)) + '</span>' +
+      avatarHtml(m.avatar_path, m.nickname, '') +
       '<div class="cm-body"><b>' + esc(m.nickname) + (m.is_me ? ' <span class="tagb">You</span>' : '') + '</b>' +
       '<p class="cm-sub">Lvl ' + m.level + ' · ' + esc(m.chronotype) + '</p>' +
       '<p class="cm-stats"><span>' + m.streak + '-day streak</span><span>' + m.nights + ' nights</span><span>' + esc(lastSeen(m.last_day)) + '</span></p>' +

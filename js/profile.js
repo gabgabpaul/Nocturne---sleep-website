@@ -145,7 +145,9 @@
     const dash = '<svg class="me-ring" viewBox="0 0 ' + size + ' ' + size + '" aria-hidden="true">' +
       '<circle class="trk" cx="' + half + '" cy="' + half + '" r="' + rr + '" stroke-width="' + sw + '"/>' +
       '<circle class="prg" cx="' + half + '" cy="' + half + '" r="' + rr + '" stroke-width="' + sw + '" pathLength="100" stroke-dasharray="100" stroke-dashoffset="' + (100 - r.p * 100).toFixed(2) + '" transform="rotate(-90 ' + half + ' ' + half + ')"/></svg>';
-    const face = id.known ? '<span class="me-ini">' + esc(initial(id.name)) + '</span>' : '<span class="me-ini me-ini-ic">' + PI.user + '</span>';
+    const src = PROF && PROF.avatar_path && window.nxPhoto ? window.nxPhoto.photoUrl(PROF.avatar_path) : null;
+    const face = src ? '<img class="me-photo" src="' + esc(src) + '" alt="">' :
+      (id.known ? '<span class="me-ini">' + esc(initial(id.name)) + '</span>' : '<span class="me-ini me-ini-ic">' + PI.user + '</span>');
     return dash + '<span class="me-face" style="--a:' + th.a + ';--b:' + th.b + '">' + face + '</span>';
   }
 
@@ -343,6 +345,7 @@
       '<div class="me-h"><b>Account</b></div><div class="me-list">' +
       row({ ic: 'user', t: 'Display name', sub: esc(id.name), act: 'edit', tone: 'vio' }) +
       row({ ic: 'mail', t: 'Email', sub: esc(EMAIL || 'Not signed in'), act: 'copy', tone: 'cy', nochev: true, val: 'Copy' }) +
+      row({ ic: 'mail', t: 'Help & contact', sub: 'Email the developer', href: 'mailto:tatelgabrielpaul@gmail.com?subject=' + encodeURIComponent('Nocturne help'), tone: 'cy' }) +
       admin + '</div>' +
       '<div class="me-h me-h2"><b>Preferences</b></div><div class="me-list">' +
       row({ ic: 'bulb', t: 'Smart contextual tips', sub: 'Gentle nudges while you plan', sw: 1, on: D.tips !== false, act: 'tips', tone: 'amb' }) +
@@ -439,6 +442,11 @@
     const id = ident();
     const html = '<div class="me-sh-h"><b>Edit profile</b><button type="button" class="icon-btn" data-act="sheetx" aria-label="Close">' + PI.x + '</button></div>' +
       '<div class="me-prev"><div class="me-av" id="mePrev"></div></div>' +
+      '<span class="me-lbl">Profile photo</span>' +
+      '<div class="me-photo-row"><input id="mePhotoIn" type="file" accept="image/jpeg,image/png,image/webp" hidden>' +
+      '<button type="button" class="btn-sec" id="mePhotoBtn">Upload photo</button>' +
+      '<button type="button" class="btn-sec" id="mePhotoDel"' + (PROF && PROF.avatar_path ? '' : ' hidden') + '>Remove photo</button></div>' +
+      '<small class="me-err" id="mePhotoErr" role="alert"></small>' +
       '<label class="me-lbl" for="meNameIn">Display name</label>' +
       '<input id="meNameIn" class="me-in" type="text" maxlength="40" autocomplete="name" value="' + esc(id.known ? id.name : '') + '" placeholder="What should we call you?">' +
       '<small class="me-err" id="meNameErr" role="alert"></small>' +
@@ -447,19 +455,72 @@
       '<div class="me-sh-f"><button type="button" class="btn-sec" data-act="sheetx">Cancel</button><button type="button" class="btn-pri" id="meSave">Save changes</button></div>';
     openSheet(html, 'Edit profile', '#meNameIn');
     let th = id.avatar;
+    let photoPath = (PROF && PROF.avatar_path) || null;
+    let photoSrc = (window.nxPhoto && photoPath && window.nxPhoto.photoUrl(photoPath)) || '';
     const paintPrev = () => {
       const nm = $('#meNameIn').value.trim(), t = theme(th), r = NX.rk();
       $('#mePrev').innerHTML = '<svg class="me-ring" viewBox="0 0 96 96" aria-hidden="true"><circle class="trk" cx="48" cy="48" r="44" stroke-width="4"/><circle class="prg" cx="48" cy="48" r="44" stroke-width="4" pathLength="100" stroke-dasharray="100" stroke-dashoffset="' + (100 - r.p * 100).toFixed(1) + '" transform="rotate(-90 48 48)"/></svg><span class="me-face" style="--a:' + t.a + ';--b:' + t.b + '"><span class="me-ini">' + esc(nm ? initial(nm) : 'N') + '</span></span>';
+      if (photoSrc) { const f = $('#mePrev .me-face'); if (f) f.innerHTML = '<img class="me-photo" src="' + esc(photoSrc) + '" alt="">'; }
     };
     paintPrev();
     const body = $('#meSheetBody');
     body.oninput = e => { if (e.target.id === 'meNameIn') { $('#meNameErr').textContent = ''; paintPrev(); } };
+    body.onchange = e => { if (e.target.id === 'mePhotoIn') { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) pickPhoto(f); } };
     body.onclick = e => {
+      if (e.target.closest('#mePhotoBtn')) { $('#mePhotoIn').click(); return; }
+      if (e.target.closest('#mePhotoDel')) { removePhoto(); return; }
       const t = e.target.closest('[data-th]');
       if (t) { th = t.dataset.th; $$('.me-th', body).forEach(x => x.setAttribute('aria-checked', x === t)); paintPrev(); }
       if (e.target.closest('#meSave')) save();
     };
     body.onkeydown = e => { if (e.key === 'Enter' && e.target.id === 'meNameIn') { e.preventDefault(); save(); } };
+    async function pickPhoto(file) {
+      const err = $('#mePhotoErr'); err.textContent = '';
+      if (!/^image\/(jpeg|png|webp)$/.test(file.type)) { err.textContent = 'Use a JPG, PNG or WebP image.'; return; }
+      if (file.size > 8 * 1024 * 1024) { err.textContent = 'That image is over 8 MB. Choose a smaller one.'; return; }
+      if (!A || !UID || !window.nxPhoto) { err.textContent = 'Sign in to upload a photo.'; return; }
+      const btn = $('#mePhotoBtn'); btn.disabled = true; btn.textContent = 'Uploading…';
+      try {
+        const blob = await window.nxPhoto.squareJpeg(file, 256);
+        // show the chosen photo at once, from this device, while it uploads
+        const localUrl = URL.createObjectURL(blob);
+        photoSrc = localUrl; paintPrev();
+        const path = UID + '/' + Date.now() + '.jpg';
+        const up = await A.client.storage.from(window.nxPhoto.BUCKET).upload(path, blob, { contentType: 'image/jpeg', upsert: false, cacheControl: '3600' });
+        if (up.error) throw up.error;
+        const set = await A.client.rpc('set_my_avatar', { new_path: path });
+        if (set.error) { A.client.storage.from(window.nxPhoto.BUCKET).remove([path]).catch(() => {}); throw set.error; }
+        URL.revokeObjectURL(localUrl);
+        const old = photoPath;
+        photoPath = path; photoSrc = window.nxPhoto.photoUrl(path) || '';
+        if (PROF) PROF.avatar_path = path;
+        if (old) A.client.storage.from(window.nxPhoto.BUCKET).remove([old]).catch(() => {});
+        $('#mePhotoDel').hidden = false;
+        paintPrev();
+        render({ animate: false });
+        if (typeof showToast === 'function') showToast('Photo updated');
+      } catch (e) {
+        err.textContent = window.nxPhoto.friendly(e);
+        photoSrc = photoPath ? window.nxPhoto.photoUrl(photoPath) || '' : '';
+        paintPrev();
+      } finally {
+        btn.disabled = false; btn.textContent = 'Upload photo';
+      }
+    }
+    async function removePhoto() {
+      if (!photoPath) return;
+      const err = $('#mePhotoErr'); err.textContent = '';
+      const set = await A.client.rpc('set_my_avatar', { new_path: null });
+      if (set.error) { err.textContent = 'Could not remove the photo. Try again.'; return; }
+      const old = photoPath;
+      photoPath = null; photoSrc = '';
+      if (PROF) PROF.avatar_path = null;
+      A.client.storage.from(window.nxPhoto.BUCKET).remove([old]).catch(() => {});
+      $('#mePhotoDel').hidden = true;
+      paintPrev();
+      render({ animate: false });
+      if (typeof showToast === 'function') showToast('Photo removed');
+    }
     async function save() {
       const name = $('#meNameIn').value.trim().replace(/\s+/g, ' ');
       if (!name) { $('#meNameErr').textContent = 'Enter a name.'; $('#meNameIn').focus(); return; }

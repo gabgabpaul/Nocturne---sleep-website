@@ -48,13 +48,17 @@ Setup, once: in the Supabase SQL Editor, run `supabase/progress.sql` after `sche
 
 Files: `js/sync.js` (pull, merge and upload progress) and `js/rewards.js` (the check-in reward card and streak nudge). Load order in `index.html`: `sync.js` and `rewards.js` come after `app.js` and before `gate.js`.
 
+## Database setup
+
+Run these in the Supabase SQL Editor, once each, in this order: `schema.sql`, `profile.sql`, `trial.sql`, `dashboard.sql`, `progress.sql`, `dashboard-stats.sql`, `avatars.sql`, `community.sql`, `avatars.sql`. All of them are safe to run again.
+
 ## Admin dashboard
 
-Open `admin.html` with an admin account. Setup, once, in the Supabase SQL Editor, in this order: `supabase/schema.sql`, `supabase/dashboard.sql`, `supabase/progress.sql`, `supabase/dashboard-stats.sql`. The stats file adds check-in counts and the "gone quiet" list. It returns counts and dates only, never anyone's sleep details.
+Open `admin.html` with an admin account. It needs `schema.sql`, `dashboard.sql` and `dashboard-stats.sql`. The stats file adds check-in counts and the "gone quiet" list. It returns counts and dates only, never anyone's sleep details.
 
 ## Community
 
-Setup, once: run `supabase/community.sql` after `progress.sql`. Members join from the Community tab, and only join when they choose to. The board shows each member's nickname, level, streak, nights logged, last check-in and body clock type. Sleep times and logs are never shown to other people. Files: `js/community.js` and `css/community.css`.
+Setup, once: run `supabase/community.sql` after `progress.sql`. Each file checks what it needs and stops with a message if something is missing. Members join from the Community tab, and only join when they choose to. The board shows each member's nickname, level, streak, nights logged, last check-in and body clock type. Sleep times and logs are never shown to other people. Files: `js/community.js` and `css/community.css`.
 
 ## Profile
 

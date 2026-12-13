@@ -331,3 +331,17 @@ body:has(#adaptiveModal:not(.hidden)) .ag-out{display:none!important}
 
 /* demo polish: keep the header readable when content scrolls under it */
 header{background:rgba(5,7,22,0.94)}
+
+/* phones: the header sits inside the page padding like the cards do, and the footer clears the bottom navigation */
+@media (max-width:720px){
+  header{margin:0 0 12px;width:100%}
+  .foot-bot{margin-bottom:calc(128px + env(safe-area-inset-bottom,0px))}
+}
+.help-link{color:var(--mint);text-decoration:underline;text-underline-offset:3px}
+
+/* phones: bigger tap areas for the planner's step bar, the Pro pill and the help links, without moving the layout */
+@media (max-width:720px){
+  .prog-btn{padding:20px 0;margin:-20px 0}
+  .pro-pill{min-height:44px}
+  .help-link{display:inline-block;padding:10px 6px;margin:-10px -6px}
+}

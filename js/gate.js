@@ -97,8 +97,9 @@
     let ok = true;
     if (mode === 'up') {
       const bad = !name.value.trim();
-      setField(name, bad ? 'Enter your name.' : '');
-      ok = ok && !bad;
+      const same = !bad && pass.value.length > 0 && name.value.trim().toLowerCase() === pass.value.toLowerCase();
+      setField(name, bad ? 'Enter your name.' : same ? 'Your name should not be your password.' : '');
+      ok = ok && !bad && !same;
     }
     const badEmail = !email.value.trim() || !email.checkValidity();
     setField(email, badEmail ? 'Enter a valid email address.' : '');

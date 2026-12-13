@@ -9,6 +9,20 @@
 --   * Sleep times, tags, notes and the raw logs are never shown to other people.
 --   * Members can read the board. Nobody can read the membership table directly.
 
+-- Check the earlier files ran first. Fails with a clear message instead of a missing-table error.
+do $$
+begin
+  if to_regclass('public.profiles') is null then
+    raise exception 'Run supabase/schema.sql first, then this file.';
+  end if;
+  if to_regclass('public.progress') is null then
+    raise exception 'Run supabase/progress.sql first, then run this file again.';
+  end if;
+  if not exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'profiles' and column_name = 'avatar_path') then
+    raise exception 'Run supabase/avatars.sql first, then run this file again.';
+  end if;
+end $$;
+
 -- 1. Who has joined. No client policies: people use the functions below, not the table.
 create table if not exists public.community_members (
   user_id   uuid primary key references public.profiles(id) on delete cascade,
@@ -132,7 +146,8 @@ select
     when t.mean_mid < 330 then 'Intermediate'
     else 'Night Owl'
   end as chronotype,
-  (m.user_id = auth.uid()) as is_me
+  (m.user_id = auth.uid()) as is_me,
+  pr.avatar_path
 from public.community_members m
 join public.profiles pr on pr.id = m.user_id and not pr.disabled
 join counts c on c.user_id = m.user_id

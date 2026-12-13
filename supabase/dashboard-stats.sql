@@ -4,6 +4,17 @@
 -- Admins get counts and dates only. These functions never return sleep details,
 -- and they refuse anyone who is not an admin (is_admin() from schema.sql).
 
+-- Check the earlier files ran first. Fails with a clear message instead of a missing-table error.
+do $$
+begin
+  if to_regclass('public.profiles') is null then
+    raise exception 'Run supabase/schema.sql first, then this file.';
+  end if;
+  if to_regclass('public.progress') is null then
+    raise exception 'Run supabase/progress.sql first, then run this file again.';
+  end if;
+end $$;
+
 -- 1. One row per user: how many nights they have logged, and the most recent night.
 create or replace function public.admin_user_stats()
 returns table(uid uuid, nights integer, last_day date)
